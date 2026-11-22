@@ -1,6 +1,6 @@
 # DrinkingCraft
 
-Um mod e datapack que transforma o Minecraft em um jogo de bebida. Cada minério que você quebra, chefe que derrota ou marco que alcança pode fazer você — ou o servidor inteiro — dar um gole ou virar um shot. Feito para Minecraft Java Edition 26.3 (Wilderness Bound). Inspirado no antigo "Drunkcraft", recriado do zero para ser atualizado, confiável e em português. Feito por EnzuBR.
+Um mod e datapack que transforma o Minecraft em um jogo de bebida. Cada minério que você quebra, chefe que derrota ou marco que alcança pode fazer você, ou o servidor inteiro, dar um gole ou virar um shot. Feito para Minecraft Java Edition 26.3 (Wilderness Bound). Inspirado no antigo "Drunkcraft", recriado do zero para ser atualizado, confiável e em português. Feito por EnzuBR.
 
 ![Exemplo de como fica a mensagem na tela](https://cdn.modrinth.com/data/cached_images/7684b7006b816873d0f73e328ab49da0b437e8f9_0.webp)
 
