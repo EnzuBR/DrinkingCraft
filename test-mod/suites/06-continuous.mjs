@@ -104,6 +104,9 @@ export function registerSuite06(suite, test) {
         assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, `bebida:quebrou must auto-revoke (#${i})`);
       }
 
+      // Ensure $global elytra_first is locked so running 06-continuous standalone won't trigger bebida:elytra
+      await server.cmd('scoreboard players set $global elytra_first 0');
+
       // Elytra durability 2 -> 1 (max durability 432 -> damage 430 leaves 2; 1s of gliding drops to 1)
       alpha.recorder.clear();
       beta.recorder.clear();

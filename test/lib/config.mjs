@@ -101,15 +101,15 @@ export const EXPECTED_ADVANCEMENTS = [
 ];
 
 export const EXPECTED_TICK_FUNCTIONS = [
+  'first_join',
   'diamante',
-  'carvao',
+  'esmeralda',
+  'ouro',
   'ferro',
+  'carvao',
   'obsidian',
   'morte',
   'sem_morrer',
-  'first_join',
-  'ouro',
-  'esmeralda',
 ];
 
 export const EXPECTED_PREDICATES = {
