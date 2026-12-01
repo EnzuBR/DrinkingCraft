@@ -379,6 +379,7 @@ export async function ensureViaPlugins({ skipDownload = false } = {}) {
 
 export function syncDatapack() {
   const packMcmetaSrc = path.join(REPO_ROOT, 'pack.mcmeta');
+  const packPngSrc = path.join(REPO_ROOT, 'pack.png');
   const dataSrc = path.join(REPO_ROOT, 'data');
 
   if (!fs.existsSync(packMcmetaSrc) || !fs.existsSync(dataSrc)) {
@@ -388,6 +389,9 @@ export function syncDatapack() {
   fs.rmSync(DATAPACK_DEST, { recursive: true, force: true });
   ensureDir(DATAPACK_DEST);
   fs.cpSync(packMcmetaSrc, path.join(DATAPACK_DEST, 'pack.mcmeta'));
+  if (fs.existsSync(packPngSrc)) {
+    fs.cpSync(packPngSrc, path.join(DATAPACK_DEST, 'pack.png'));
+  }
   fs.cpSync(dataSrc, path.join(DATAPACK_DEST, 'data'), { recursive: true });
   console.log(`[setup] Synced datapack to ${DATAPACK_DEST}`);
 }

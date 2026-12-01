@@ -63,9 +63,11 @@ export function inspectModJar(jarPath, destDir = JAR_INSPECT_DIR) {
     lang = 'en';
   } else if (firstJoinText.includes('Dê um shot')) {
     lang = 'pt';
+  } else if (firstJoinText.includes('Toma un shot')) {
+    lang = 'es';
   } else {
     throw new Error(
-      `Could not detect language from first_join_actions.mcfunction in ${path.basename(jarPath)}. Pass --lang en|pt explicitly.`,
+      `Could not detect language from first_join_actions.mcfunction in ${path.basename(jarPath)}. Pass --lang en|pt|es explicitly.`,
     );
   }
 

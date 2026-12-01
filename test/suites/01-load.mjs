@@ -27,18 +27,25 @@ function walkFiles(dir, extFilter) {
 
 export function registerSuite01(suite, test) {
   suite('01 - Static Checks & Server Load (MC 26.3)', () => {
-    test('pack.mcmeta targets format 121.0 and all JSON files are valid', () => {
+    test('pack.mcmeta targets format 121.0 and all JSON/data files are valid UTF-8 without BOM and end with newline', () => {
       const mcmetaPath = path.join(REPO_ROOT, 'pack.mcmeta');
       const mcmeta = JSON.parse(fs.readFileSync(mcmetaPath, 'utf8'));
       assert.deepEqual(mcmeta.pack?.min_format, [121, 0], 'pack.min_format must be [121, 0]');
       assert.equal(mcmeta.pack?.max_format, 121, 'pack.max_format must be 121');
 
-      const jsonFiles = walkFiles(path.join(REPO_ROOT, 'data'), '.json');
-      assert.ok(jsonFiles.length > 0, 'Expected JSON files under data/');
-      for (const file of jsonFiles) {
-        assert.doesNotThrow(() => {
-          JSON.parse(fs.readFileSync(file, 'utf8'));
-        }, `Invalid JSON in ${path.relative(REPO_ROOT, file)}`);
+      const dataFiles = walkFiles(path.join(REPO_ROOT, 'data'));
+      assert.ok(dataFiles.length > 0, 'Expected files under data/');
+      for (const file of [mcmetaPath, ...dataFiles]) {
+        const buf = fs.readFileSync(file);
+        const rel = path.relative(REPO_ROOT, file);
+        const hasBom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
+        assert.equal(hasBom, false, `Unexpected UTF-8 BOM in ${rel}`);
+        assert.equal(buf.length > 0 && buf[buf.length - 1] === 0x0a, true, `Missing trailing newline in ${rel}`);
+        if (file.endsWith('.json') || file === mcmetaPath) {
+          assert.doesNotThrow(() => {
+            JSON.parse(buf.toString('utf8'));
+          }, `Invalid JSON in ${rel}`);
+        }
       }
     });
 
@@ -120,6 +127,19 @@ export function registerSuite01(suite, test) {
         const reqKeys = [...new Set((adv.requirements || []).flat())].sort();
         assert.ok(criteriaKeys.length > 0, `${advName}.json must define criteria`);
         assert.deepEqual(reqKeys, criteriaKeys, `${advName}.json requirements must match criteria 1:1`);
+
+        if (advName === 'quebrou') {
+          assert.deepEqual(
+            adv.criteria?.item_broke?.conditions?.durability,
+            { max: 0 },
+            'quebrou.json item_broke durability must be { max: 0 }',
+          );
+          assert.deepEqual(
+            adv.criteria?.elytra_broke?.conditions?.durability,
+            { min: 1, max: 1 },
+            'quebrou.json elytra_broke durability must be disjoint { min: 1, max: 1 }',
+          );
+        }
       }
 
       // Predicates audit
@@ -135,7 +155,10 @@ export function registerSuite01(suite, test) {
         }
         if (predName === 'silk_touch') {
           const ench = pred.predicate?.['minecraft:equipment']?.mainhand?.predicates?.['minecraft:enchantments'];
-          assert.ok(Array.isArray(ench) && ench.some((e) => e.enchantments === 'minecraft:silk_touch'), 'silk_touch.json must check mainhand minecraft:silk_touch');
+          assert.ok(
+            Array.isArray(ench) && ench.some((e) => e.enchantments === 'minecraft:silk_touch' && e.levels?.min === 1),
+            'silk_touch.json must check mainhand minecraft:silk_touch with levels.min = 1',
+          );
         }
       }
 
@@ -144,6 +167,14 @@ export function registerSuite01(suite, test) {
         fs.readFileSync(path.join(REPO_ROOT, 'data', 'bebida', 'tags', 'entity_type', 'passivos.json'), 'utf8'),
       );
       assert.ok(Array.isArray(passivosTag.values) && passivosTag.values.length >= 35, 'passivos.json values should not be empty');
+      const passivoIds = passivosTag.values.map((v) => (typeof v === 'string' ? v : v.id));
+      for (const hostileMount of ['minecraft:zombie_horse', 'minecraft:camel_husk', 'minecraft:zombie_nautilus']) {
+        assert.equal(
+          passivoIds.includes(hostileMount),
+          false,
+          `Hostile undead mount ${hostileMount} must not be included in #bebida:passivos`,
+        );
+      }
       for (const mobId of ['minecraft:happy_ghast', 'minecraft:copper_golem', 'minecraft:nautilus', 'minecraft:sulfur_cube']) {
         const entry = passivosTag.values.find((v) => typeof v === 'object' && v.id === mobId);
         assert.ok(entry && entry.required === false, `Optional 26.3 mob ${mobId} must have required: false in passivos.json`);

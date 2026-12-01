@@ -69,17 +69,17 @@ npm --prefix test-mod ci
 .\test-mod\run-tests.ps1
 
 # Testar explicitamente um .jar e loader específico
-.\test-mod\run-tests.ps1 --jar releases\drinkingcraft-eng-4.0.jar --loader fabric
-.\test-mod\run-tests.ps1 --jar releases\drinkingcraft-eng-4.0.jar --loader neoforge,forge
+.\test-mod\run-tests.ps1 --jar releases\ENG\drinkingcraft-eng-4.0.jar --loader fabric
+.\test-mod\run-tests.ps1 --jar releases\ENG\drinkingcraft-eng-4.0.jar --loader neoforge,forge
 
 # Filtrar suíte/teste específico, logs completos e modo offline (após 1º download)
 .\test-mod\run-tests.ps1 --loader neoforge --only 05-mining --skip-download --verbose
 ```
 
 ### Flags disponíveis
-- `--jar <caminho>`: caminho do `.jar` empacotado (padrão: `.jar` mais recente em `releases/`).
+- `--jar <caminho>`: caminho do `.jar` empacotado (padrão: `.jar` mais recente encontrado recursivamente em `releases/`).
 - `--loader <fabric|neoforge|forge|all|lista>`: loader(s) a executar (padrão: `all`).
-- `--lang <auto|en|pt>`: idioma esperado das mensagens; `auto` detecta pelo conteúdo do `.jar`.
+- `--lang <auto|en|pt|es>`: idioma esperado das mensagens; `auto` detecta pelo conteúdo do `.jar`.
 - `--only <filtro>`: executa apenas suítes ou testes contendo a substring informada.
 - `--verbose` / `-v`: exibe logs do servidor moddado e do ViaProxy em tempo real.
 - `--skip-download`: usa caches já baixados em `test-mod/.runtime/` e `test-mod/servers/` sem consultar APIs externas.
@@ -100,4 +100,4 @@ npm --prefix test-mod ci
 1. **Carregamento via `mods/`**: `world/datapacks/` permanece vazio; os dados do datapack são carregados pelo mod loader a partir do `.jar` em `mods/`.
 2. **Validação dos manifestos do Modrinth**: a suíte `01-load` verifica `fabric.mod.json`, `quilt.mod.json`, `META-INF/mods.toml` e `META-INF/neoforge.mods.toml` dentro do `.jar` alvo. Rejeições reais por incompatibilidade de manifesto em algum loader (ex.: dependência de `fabric-resource-loader-v0` removida no Fabric API 26.3) são reportadas como falha do respectivo loader sem interromper os demais.
 3. **Reload vanilla**: como mods não são desabilitados por `datapack disable "file/DrinkingCraft"`, a suíte `02-first-join-reload` congela ticks (`tick freeze`), remove `init`, executa `reload` vanilla e valida que `.load.mcfunction` reaplicou `init` antes de descongelar os ticks.
-4. **Suporte bilíngue (`en` e `pt`)**: os textos esperados de títulos, subtítulos e chat se adaptam automaticamente ao idioma detectado no `.jar`.
+4. **Suporte multilíngue (`en`, `pt` e `es`)**: os textos esperados de títulos, subtítulos e chat se adaptam automaticamente ao idioma detectado no `.jar`.

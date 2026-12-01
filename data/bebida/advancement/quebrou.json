@@ -18,6 +18,7 @@
           "items": "minecraft:elytra"
         },
         "durability": {
+          "min": 1,
           "max": 1
         },
         "delta": {

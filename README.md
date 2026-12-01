@@ -12,7 +12,7 @@ Every event fires the same way: a title flashes on screen, a sound plays, and a 
 
 ### Odds while playing
 
-These events don't fire every time, they roll a chance first. Mining is the main trigger here (surface or deepslate ore, silk touch always spares you), but killing something defenseless can catch up with you too.
+These events don't fire every time, they roll a chance first. Mining is the main trigger here (surface or deepslate ore, silk touch spares you on ores, except obsidian), but killing something defenseless can catch up with you too.
 
 | Trigger                      | Chance | Effect                          |
 | ------------------------------ | :----: | -------------------------------- |
@@ -21,7 +21,7 @@ These events don't fire every time, they roll a chance first. Mining is the main
 | Mining Gold (including Nether) |  7.5%  | You choose someone to drink      |
 | Mining Iron                    |   4%   | You choose someone to drink      |
 | Mining Coal                    |   3%   | You choose someone to drink      |
-| Breaking Obsidian               |   5%   | You drink                        |
+| Breaking Obsidian (including Crying) |   5%   | You drink                        |
 | Killing a passive mob           |   5%   | You drink                        |
 
 ### First-time milestones

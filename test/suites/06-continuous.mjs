@@ -264,6 +264,9 @@ export function registerSuite06(suite, test) {
       await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} broke a piece of equipment and must now drink!`));
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'bebida:quebrou must auto-revoke (#2)');
 
+      // Ensure $global elytra_first is locked so running 06-continuous standalone won't trigger bebida:elytra
+      await server.cmd('scoreboard players set $global elytra_first 0');
+
       // Boundary 3a: Elytra losing durability while still > 1 (damage=420 -> durability 12 -> 11) MUST NOT trigger
       alpha.recorder.clear();
       beta.recorder.clear();
@@ -315,7 +318,39 @@ export function registerSuite06(suite, test) {
       assert.equal(elytraTriggered, true, 'Elytra reaching durability 1 must trigger bebida:quebrou');
       await alpha.recorder.waitForSound('entity.experience_orb.pickup');
       await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} broke a piece of equipment`));
+      assert.equal(
+        alpha.recorder.titles.filter((t) => t.text === 'Drink').length,
+        1,
+        'Elytra reaching durability 1 must trigger Drink exactly once',
+      );
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'bebida:quebrou must auto-revoke after Elytra');
+
+      // Boundary 4: Multi-durability drop directly to 0 (wooden_axe damage 57 -> 59 via melee attack = -2 delta) triggers once
+      alpha.recorder.clear();
+      beta.recorder.clear();
+      await equipHotbar0(server.rcon, alpha, 'minecraft:wooden_axe[minecraft:damage=57]');
+      await server.cmd('summon minecraft:zombie 10.5 100 12.0 {NoAI:1b,Silent:1b,Tags:["test_axe_target"]}');
+      const axeTarget = await waitForCondition(
+        () => alpha.nearestEntity((e) => e.name === 'zombie'),
+        'Zombie target for wooden_axe break visible to BotAlpha',
+        4000,
+      );
+      await alpha.lookAt(axeTarget.position.offset(0, 1.0, 0), true);
+      await alpha.attack(axeTarget);
+      await waitForCondition(
+        () => alpha.recorder.titles.some((t) => t.text === 'Drink'),
+        'wooden_axe multi-durability break Drink title',
+        4000,
+      );
+      await sleep(250);
+      assert.equal(
+        alpha.recorder.titles.filter((t) => t.text === 'Drink').length,
+        1,
+        'wooden_axe dropping 2 -> 0 must trigger Drink exactly once',
+      );
+      await server.cmd('tp @e[tag=test_axe_target] 0 -200 0').catch(() => {});
+      await server.cmd('kill @e[type=item]').catch(() => {});
+      assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'bebida:quebrou must auto-revoke (#4)');
     });
 
     test('crafting triggers Take a shot once for 1st player globally, then 33% Drink (never both) for 2nd player', async ({ server, bots }) => {
@@ -466,13 +501,15 @@ export function registerSuite06(suite, test) {
       await alpha.recorder.expectNone({ chatMatcher: /<DrinkingCraft>/, titleMatcher: /.*/ }, 300);
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'passivos'), false);
 
-      // Edge case 2: Player killing hostile mobs (zombie x20) must NOT trigger passivos
+      // Edge case 2: Player killing hostile mobs (zombie x20 + zombie_horse) must NOT trigger passivos
       alpha.recorder.clear();
       for (let h = 0; h < 20; h++) {
         const tag = `test_hostile_${h}`;
         await server.cmd(`summon minecraft:zombie 10.5 100 12.0 {NoAI:1b,Silent:1b,Tags:["${tag}"]}`);
         await server.cmd(`damage @e[tag=${tag},limit=1] 100 minecraft:player_attack by ${BOT_ALPHA}`);
       }
+      await server.cmd('summon minecraft:zombie_horse 10.5 100 12.0 {NoAI:1b,Silent:1b,Tags:["test_zhorse"]}');
+      await server.cmd(`damage @e[tag=test_zhorse,limit=1] 100 minecraft:player_attack by ${BOT_ALPHA}`);
       await sleep(250);
       await server.cmd('kill @e[type=item]').catch(() => {});
       await alpha.recorder.expectNone({ chatMatcher: /killed a defenseless animal/, titleMatcher: /^Drink$/ }, 250);
