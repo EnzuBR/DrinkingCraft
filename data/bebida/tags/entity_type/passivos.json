@@ -37,7 +37,6 @@
     "minecraft:tropical_fish",
     "minecraft:turtle",
     "minecraft:wolf",
-    "minecraft:zombie_horse",
     {
       "id": "minecraft:happy_ghast",
       "required": false

@@ -635,7 +635,280 @@ export const LOCALES = {
       },
     ],
   },
+  es: {
+    lang: 'es',
+    titles: {
+      takeAShot: 'Toma un shot',
+      drink: 'Bebe',
+      drinkItAll: 'Bébelo todo',
+      everyoneDrinks: 'Todos beben',
+      everyoneShot: 'Todos toman un shot',
+      chooseSomeone: 'Elige a alguien',
+    },
+    subtitles: {
+      toDrink: 'Para beber',
+      toTakeAShot: 'Para tomar un shot',
+      exceptYou: 'Menos tú',
+      exceptPlayer: (player) => `Menos ${player}`,
+    },
+    chat: {
+      firstJoin: (player) => new RegExp(`${player} acaba de entrar por primera vez`),
+      firstJoinAny: /entrar por primera vez/,
+      fullDima: (player) => new RegExp(`${player} fue el primero en conseguir armadura completa de diamante.*menos ${player}\\.`),
+      debris: (player) => new RegExp(`${player} encontró el primer Ancient Debris`),
+      obsidian: /rompió una obsidiana un poco mal/,
+      morte: (player) => new RegExp(`${player} murió y ahora tiene que terminarse su bebida\\.`),
+      semMorrer: (player) => new RegExp(`${player} lleva demasiado tiempo sin morir`),
+      semMorrerAny: /demasiado tiempo sin morir/,
+      quebrou: (player) => new RegExp(`${player} rompió una pieza de equipo y ahora tiene que beber\\.`),
+      quebrouAny: /rompió una pieza de equipo/,
+      crafting1: /¿Qué eres, un speedrunner\?/,
+      crafting2: (player) => new RegExp(`${player} consiguió una mesa de crafteo defectuosa`),
+      crafting2Any: /mesa de crafteo defectuosa/,
+      totem: (player) => new RegExp(`${player} engañó a la muerte con un Tótem de la inmortalidad`),
+      passivos: (player) => new RegExp(`${player} mató a un animal indefenso y ahora tiene que beber\\.`),
+      passivosAny: /mató a un animal indefenso/,
+    },
+    globalMilestones: [
+      {
+        name: 'full_dima',
+        adv: 'full_dima',
+        globalObj: 'full_dima',
+        scope: 'everyone_except',
+        title: 'Todos beben',
+        sound: 'entity.player.levelup',
+        chatContains: 'primero en conseguir armadura completa de diamante',
+      },
+      {
+        name: 'debris',
+        adv: 'debris',
+        globalObj: 'debris',
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para tomar un shot',
+        sound: 'entity.wither.ambient',
+        chatContains: 'encontró el primer Ancient Debris',
+      },
+      {
+        name: 'elytra',
+        adv: 'elytra',
+        globalObj: 'elytra_first',
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para tomar un shot',
+        sound: 'entity.wither.ambient',
+        chatContains: 'consiguió la primera Elytra',
+      },
+      {
+        name: 'full_netherite',
+        adv: 'full_netherite',
+        globalObj: 'full_netherite',
+        scope: 'everyone_except',
+        title: 'Todos toman un shot',
+        sound: 'entity.wither.ambient',
+        chatContains: 'primero en conseguir armadura completa de netherite',
+      },
+      {
+        name: 'nether',
+        adv: 'nether',
+        globalObj: 'nether',
+        scope: 'everyone',
+        title: 'Todos beben',
+        subtitle: '',
+        sound: 'entity.player.levelup',
+        chatContains: 'se adentró en el Nether',
+      },
+      {
+        name: 'end',
+        adv: 'end',
+        globalObj: 'end',
+        scope: 'everyone',
+        title: 'Todos toman un shot',
+        subtitle: '',
+        sound: 'entity.wither.ambient',
+        chatContains: 'Llegamos al End',
+      },
+      {
+        name: 'warden',
+        adv: 'warden',
+        globalObj: 'warden',
+        scope: 'everyone_except',
+        title: 'Todos toman un shot',
+        sound: 'entity.wither.ambient',
+        chatContains: 'tuvo el valor de matar al Warden',
+      },
+      {
+        name: 'cogu',
+        adv: 'cogu',
+        globalObj: 'cogu',
+        scope: 'everyone_except',
+        title: 'Todos beben',
+        sound: 'entity.player.levelup',
+        chatContains: 'primero en encontrar el bioma de champiñones',
+      },
+      {
+        name: 'fortaleza',
+        adv: 'fortaleza',
+        globalObj: 'fortaleza',
+        scope: 'everyone',
+        title: 'Todos beben',
+        subtitle: '',
+        sound: 'entity.player.levelup',
+        chatContains: 'encontró la primera Fortaleza del Nether',
+      },
+      {
+        name: 'stronghold',
+        adv: 'stronghold',
+        globalObj: 'stronghold',
+        scope: 'everyone',
+        title: 'Todos beben',
+        subtitle: '',
+        sound: 'entity.player.levelup',
+        chatContains: 'encontró la Stronghold',
+      },
+      {
+        name: 'trial',
+        adv: 'trial',
+        globalObj: 'trial',
+        scope: 'everyone',
+        title: 'Todos beben',
+        subtitle: '',
+        sound: 'entity.player.levelup',
+        chatContains: 'descubrió las Trial Chambers',
+      },
+      {
+        name: 'trade',
+        adv: 'trade',
+        globalObj: 'trade',
+        scope: 'everyone',
+        title: 'Todos beben',
+        subtitle: '',
+        sound: 'entity.player.levelup',
+        chatContains: 'hizo el primer intercambio con un aldeano',
+      },
+      {
+        name: 'ender_dragon',
+        adv: 'ender_dragon',
+        globalObj: 'ender_dragon',
+        scope: 'everyone',
+        title: 'Todos toman un shot',
+        subtitle: '',
+        sound: 'entity.wither.ambient',
+        chatContains: 'mató al Ender Dragon',
+      },
+      {
+        name: 'return',
+        adv: 'return',
+        globalObj: 'return',
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para tomar un shot',
+        sound: 'entity.wither.ambient',
+        chatContains: 'matar a un Ghast devolviéndole su bola de fuego',
+      },
+    ],
+    miningOrbits: [
+      {
+        fnName: 'diamante',
+        checksSilkTouch: true,
+        chance: 0.25,
+        scope: 'everyone_except',
+        title: 'Todos beben',
+        sound: 'entity.player.levelup',
+        chatContains: 'picó un diamante increíble',
+        variants: [
+          { obj: 'diamante', block: 'minecraft:diamond_ore' },
+          { obj: 'diamante_deep', block: 'minecraft:deepslate_diamond_ore' },
+        ],
+      },
+      {
+        fnName: 'ouro',
+        checksSilkTouch: true,
+        chance: 0.075,
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para beber',
+        sound: 'entity.experience_orb.pickup',
+        chatContains: 'picó un oro de 24K',
+        variants: [
+          { obj: 'ouro', block: 'minecraft:gold_ore' },
+          { obj: 'ouro_deep', block: 'minecraft:deepslate_gold_ore' },
+          { obj: 'ouro_nether', block: 'minecraft:nether_gold_ore' },
+        ],
+      },
+      {
+        fnName: 'esmeralda',
+        checksSilkTouch: true,
+        chance: 0.075,
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para beber',
+        sound: 'entity.experience_orb.pickup',
+        chatContains: 'picó una esmeralda muy brillante',
+        variants: [
+          { obj: 'esmeralda', block: 'minecraft:emerald_ore' },
+          { obj: 'esmeralda_deep', block: 'minecraft:deepslate_emerald_ore' },
+        ],
+      },
+      {
+        fnName: 'ferro',
+        checksSilkTouch: true,
+        chance: 0.04,
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para beber',
+        sound: 'entity.experience_orb.pickup',
+        chatContains: 'picó un hierro de la suerte',
+        variants: [
+          { obj: 'ferro', block: 'minecraft:iron_ore' },
+          { obj: 'ferro_deep', block: 'minecraft:deepslate_iron_ore' },
+        ],
+      },
+      {
+        fnName: 'carvao',
+        checksSilkTouch: true,
+        chance: 0.03,
+        scope: 'self_only',
+        title: 'Elige a alguien',
+        subtitle: 'Para beber',
+        sound: 'entity.experience_orb.pickup',
+        chatContains: 'picó un carbón de forma ejemplar',
+        variants: [
+          { obj: 'carvao', block: 'minecraft:coal_ore' },
+          { obj: 'carvao_deep', block: 'minecraft:deepslate_coal_ore' },
+        ],
+      },
+      {
+        fnName: 'obsidian',
+        checksSilkTouch: false,
+        chance: 0.05,
+        scope: 'self_only',
+        title: 'Bebe',
+        subtitle: '',
+        sound: 'entity.experience_orb.pickup',
+        chatContains: 'rompió una obsidiana un poco mal',
+        variants: [
+          { obj: 'obsidian', block: 'minecraft:obsidian' },
+          { obj: 'obsidian_cry', block: 'minecraft:crying_obsidian' },
+        ],
+      },
+    ],
+  },
 };
+
+function findJarFilesRecursive(dir) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...findJarFilesRecursive(fullPath));
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.jar')) {
+      results.push({ fullPath, mtimeMs: fs.statSync(fullPath).mtimeMs });
+    }
+  }
+  return results;
+}
 
 function parseLoaderList(value) {
   const raw = String(value || '').trim().toLowerCase();
@@ -687,8 +960,8 @@ export function parseArgs(argv = process.argv.slice(2)) {
     }
   }
 
-  if (!['auto', 'en', 'pt'].includes(opts.lang)) {
-    throw new Error(`Unsupported --lang "${opts.lang}". Expected auto, en, or pt.`);
+  if (!['auto', 'en', 'pt', 'es'].includes(opts.lang)) {
+    throw new Error(`Unsupported --lang "${opts.lang}". Expected auto, en, pt, or es.`);
   }
   return opts;
 }
@@ -708,14 +981,7 @@ export function resolveTargetJar(jarArg = null) {
   if (!fs.existsSync(RELEASES_DIR)) {
     throw new Error(`Releases directory not found: ${RELEASES_DIR}`);
   }
-  const jars = fs
-    .readdirSync(RELEASES_DIR, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.jar'))
-    .map((e) => {
-      const fullPath = path.join(RELEASES_DIR, e.name);
-      return { fullPath, mtimeMs: fs.statSync(fullPath).mtimeMs };
-    })
-    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  const jars = findJarFilesRecursive(RELEASES_DIR).sort((a, b) => b.mtimeMs - a.mtimeMs);
 
   if (jars.length === 0) {
     throw new Error(`No .jar file found in ${RELEASES_DIR}. Pass --jar <path>.`);
