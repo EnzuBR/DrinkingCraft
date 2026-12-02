@@ -303,6 +303,61 @@ export function registerSuite01(suite, test) {
       }
     });
 
+    test('CHANGELOG.md exists, follows standardized Modrinth-ready Markdown, and matches pack.mcmeta format', () => {
+      const changelogPath = path.join(REPO_ROOT, 'CHANGELOG.md');
+      assert.equal(fs.existsSync(changelogPath), true, 'Missing CHANGELOG.md at repository root');
+
+      const buf = fs.readFileSync(changelogPath);
+      const hasBom = buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
+      assert.equal(hasBom, false, 'Unexpected UTF-8 BOM in CHANGELOG.md');
+      assert.equal(buf.length > 0 && buf[buf.length - 1] === 0x0a, true, 'Missing trailing newline in CHANGELOG.md');
+
+      const raw = buf.toString('utf8');
+      assert.match(raw, /^# Changelog\r?\n/, 'CHANGELOG.md must start with "# Changelog"');
+      assert.equal(/<[a-z][\s\S]*?>/i.test(raw), false, 'CHANGELOG.md must not contain raw HTML tags (keep pure Modrinth Markdown)');
+
+      const versionMatches = [...raw.matchAll(/^## \[(\d+(?:\.\d+)+)\] - (\d{4}-\d{2}-\d{2})\r?$/gm)];
+      assert.ok(versionMatches.length >= 2, 'CHANGELOG.md must contain standardized "## [X.Y] - YYYY-MM-DD" version sections');
+
+      const parseVer = (v) => v.split('.').map((n) => Number.parseInt(n, 10));
+      for (let i = 1; i < versionMatches.length; i++) {
+        const prev = parseVer(versionMatches[i - 1][1]);
+        const curr = parseVer(versionMatches[i][1]);
+        let cmp = 0;
+        for (let k = 0; k < Math.max(prev.length, curr.length); k++) {
+          const a = prev[k] ?? 0;
+          const b = curr[k] ?? 0;
+          if (a !== b) {
+            cmp = a - b;
+            break;
+          }
+        }
+        assert.ok(cmp > 0, `CHANGELOG.md versions must be strictly descending: [${versionMatches[i - 1][1]}] before [${versionMatches[i][1]}]`);
+      }
+
+      const allowedSubsections = new Set([
+        'Added', 'Changed', 'Performance', 'Fixed', 'Removed', 'Updating',
+        'Adicionado', 'Alterado', 'Corrigido', 'Removido', 'Atualizando',
+        'Añadido', 'Cambiado', 'Rendimiento', 'Corregido', 'Eliminado', 'Actualización',
+      ]);
+      const subMatches = [...raw.matchAll(/^### (.+?)\r?$/gm)].map((m) => m[1].trim());
+      assert.ok(subMatches.length >= 2, 'CHANGELOG.md must contain "### <Category>" subsections');
+      for (const sub of subMatches) {
+        assert.equal(allowedSubsections.has(sub), true, `Non-standard subsection "### ${sub}" in CHANGELOG.md`);
+      }
+
+      // Guarantee CHANGELOG.md stays in sync when pack.mcmeta max_format is bumped for a new Minecraft version
+      const mcmeta = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'pack.mcmeta'), 'utf8'));
+      const latestStart = versionMatches[0].index;
+      const latestEnd = versionMatches[1] ? versionMatches[1].index : raw.length;
+      const latestBlock = raw.slice(latestStart, latestEnd);
+      assert.match(
+        latestBlock,
+        new RegExp(`Data Pack format \`${mcmeta.pack.max_format}(?:\\.\\d+)?\``),
+        `Top CHANGELOG.md section [${versionMatches[0][1]}] must reference current pack.mcmeta max_format (${mcmeta.pack.max_format})`,
+      );
+    });
+
     test('Paper 26.3 booted with zero datapack errors and DrinkingCraft enabled', async ({ server }) => {
       const errors = server.getDatapackErrors(0);
       assert.deepEqual(errors, [], `Datapack errors found in server log:\n${errors.join('\n')}`);
