@@ -6,6 +6,6 @@ title @a title {"text":"Everyone drinks","color":"gold","bold":true}
 
 execute as @a at @s run playsound minecraft:entity.player.levelup player @s ~ ~ ~ 1 1
 
-tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"dark_purple","bold":false},{"text":" found the Stronghold, everyone must drink to celebrate!","color":"dark_purple","bold":false}]
+tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"dark_purple","bold":false},{"text":" found the Stronghold. The End is near, everyone drinks!","color":"dark_purple","bold":false}]
 
 scoreboard players set $global stronghold 0

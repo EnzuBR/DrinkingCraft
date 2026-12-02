@@ -8,6 +8,6 @@ title @a title {"text":"Everyone drinks","color":"gold","bold":true}
 
 execute as @a at @s run playsound minecraft:entity.player.levelup player @s ~ ~ ~ 1 1
 
-tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"dark_gray","bold":false},{"text":" was the first to find the mushroom biome, something extremely useful for everyone, so everyone must take a sip of their drinks, except ","color":"dark_gray","bold":false},{"selector":"@s","color":"dark_gray","bold":false},{"text":"!","color":"dark_gray","bold":false}]
+tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"dark_gray","bold":false},{"text":" found the Mushroom Fields. Super useful, right? Everyone drinks except ","color":"dark_gray","bold":false},{"selector":"@s","color":"dark_gray","bold":false},{"text":"!","color":"dark_gray","bold":false}]
 
 scoreboard players set $global cogu 0

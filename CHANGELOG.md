@@ -9,10 +9,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). To pub
 
 Minecraft Java Edition 26.3 (Wilderness Bound) — Data Pack format `121.0`.
 
+### Added
+
+- Alternate chat lines for the 13 events that happen most often: dying, surviving 10 minutes, mining diamond, gold, emerald, iron, coal or obsidian, breaking gear, killing a passive mob, using a Totem of Undying, joining for the first time, and getting a late Crafting Table. Each one picks one of 3 to 6 lines at random, so long sessions don't keep repeating the same joke.
+
 ### Changed
 
+- Rewrote every title and chat message with more natural drinking-game wording. Titles are now `"Take a sip"`, `"Take a shot"`, `"Finish your drink"`, `"Everyone drinks"`, `"Round of shots"` and `"Pick your victim"`, with `"They take a sip"` / `"They take a shot"` as subtitles.
+- `/function bebida:uninstall` also removes the new `variacao` scoreboard that picks the chat lines (31 scoreboards in total).
 - Updated `pack.png` to the new high-resolution DrinkingCraft icon across all editions.
-- Reordered per-tick checks so dying (`"Drink it all"`) always runs after mining checks on the same tick and never has its title overwritten by an ore alert.
+- Reordered per-tick checks so dying (`"Finish your drink"`) always runs after mining checks on the same tick and never has its title overwritten by an ore alert.
 - Clarified the Silk Touch exception for Obsidian (and Crying Obsidian) in the documentation.
 
 ### Fixed
