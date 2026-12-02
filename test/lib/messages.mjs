@@ -1,4 +1,4 @@
-// Catálogo das mensagens do chat desta branch (ENG).
+// Catálogo das mensagens do chat desta branch (main).
 // {p} = nome do jogador que ativou o evento. Eventos com mais de uma versão sorteiam uma a cada disparo.
 
 export const TITLES = {

@@ -4,7 +4,7 @@ A mod and datapack that turns Minecraft into a drinking game. Every ore you mine
 
 ![Example of how the message appears on screen](https://cdn.modrinth.com/data/cached_images/b196f8e4fc15134906590f1bddff9f377c42d804_0.webp)
 
-![Gameplay montage showing DrinkingCraft events](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/demo.gif)
+![Gameplay montage showing DrinkingCraft events](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/demo.gif)
 
 ## How it works
 
@@ -66,4 +66,4 @@ Run `/function bebida:uninstall` before removing the datapack, it cleans up ever
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/I2I0149EW0)
 
 ## Other languages
-[![USA](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_us_32.png)](https://modrinth.com/datapack/drinkingcraft) [![BR](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_br_32.png)](https://modrinth.com/datapack/drinkingcraft-ptbr) [![ES](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_es_32.png)](https://modrinth.com/datapack/drinkingcraft-es)
+[![USA](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_us_32.png)](https://modrinth.com/datapack/drinkingcraft) [![BR](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_br_32.png)](https://modrinth.com/datapack/drinkingcraft-ptbr) [![ES](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_es_32.png)](https://modrinth.com/datapack/drinkingcraft-es)
