@@ -13,6 +13,7 @@ import {
   hasTag,
   sleep,
 } from '../lib/bot.mjs';
+import { chatRe } from '../lib/messages.mjs';
 
 export function registerSuite02(suite, test) {
   suite('02 - first_join, Reconnect & Reload init Protection', () => {
@@ -34,7 +35,7 @@ export function registerSuite02(suite, test) {
         botAlpha.recorder.titleTimes.some((tt) => tt.fadeIn === 10 && tt.stay === 60 && tt.fadeOut === 20),
         'Expected first_join title times 10/60/20',
       );
-      await botAlpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} acaba de entrar por primera vez`));
+      await botAlpha.recorder.waitForChat(chatRe('first_join_actions', BOT_ALPHA));
 
       await sleep(300);
       assert.equal(
@@ -63,7 +64,7 @@ export function registerSuite02(suite, test) {
         {
           titleMatcher: /Toma un shot/,
           soundMatcher: /entity\.wither\.ambient/,
-          chatMatcher: /entrar por primera vez/,
+          chatMatcher: chatRe('first_join_actions'),
         },
         1500,
       );
@@ -83,11 +84,11 @@ export function registerSuite02(suite, test) {
       const betaTitle = await botBeta.recorder.waitForTitle('Toma un shot');
       assert.equal(betaTitle.subtitleAtTime ?? '', '', 'BotBeta first_join should have empty subtitle');
       await botBeta.recorder.waitForSound('entity.wither.ambient');
-      await botBeta.recorder.waitForChat(new RegExp(`${BOT_BETA} acaba de entrar por primera vez`));
+      await botBeta.recorder.waitForChat(chatRe('first_join_actions', BOT_BETA));
 
       assert.equal(await hasTag(ctx.server.rcon, BOT_BETA, 'init'), true, `${BOT_BETA} should have init tag`);
 
-      await ctx.bots.alpha.recorder.waitForChat(new RegExp(`${BOT_BETA} acaba de entrar por primera vez`));
+      await ctx.bots.alpha.recorder.waitForChat(chatRe('first_join_actions', BOT_BETA));
       await ctx.bots.alpha.recorder.expectNone(
         {
           titleMatcher: /Toma un shot/,
@@ -115,13 +116,13 @@ export function registerSuite02(suite, test) {
         {
           titleMatcher: /Toma un shot/,
           soundMatcher: /entity\.wither\.ambient/,
-          chatMatcher: /entrar por primera vez/,
+          chatMatcher: chatRe('first_join_actions'),
         },
         500,
       );
       await bots.alpha.recorder.expectNone(
         {
-          chatMatcher: /entrar por primera vez/,
+          chatMatcher: chatRe('first_join_actions'),
         },
         200,
       );
@@ -150,8 +151,8 @@ export function registerSuite02(suite, test) {
 
       const reloadErrors = server.getDatapackErrors(logCursor);
       assert.deepEqual(reloadErrors, [], `Datapack errors on enable/reload:\n${reloadErrors.join('\n')}`);
-      await bots.beta.recorder.expectNone({ chatMatcher: /entrar por primera vez/, titleMatcher: /.*/ }, 300);
-      await bots.alpha.recorder.expectNone({ chatMatcher: /entrar por primera vez/, titleMatcher: /.*/ }, 300);
+      await bots.beta.recorder.expectNone({ chatMatcher: chatRe('first_join_actions'), titleMatcher: /.*/ }, 300);
+      await bots.alpha.recorder.expectNone({ chatMatcher: chatRe('first_join_actions'), titleMatcher: /.*/ }, 300);
     });
 
     test('Simultaneous multi-player first_join in the same tick clears sticky subtitle and fires once per player', async ({ server, bots }) => {
@@ -179,10 +180,10 @@ export function registerSuite02(suite, test) {
       await alpha.recorder.waitForSound('entity.wither.ambient');
       await beta.recorder.waitForSound('entity.wither.ambient');
 
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} acaba de entrar por primera vez`));
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_BETA} acaba de entrar por primera vez`));
-      await beta.recorder.waitForChat(new RegExp(`${BOT_ALPHA} acaba de entrar por primera vez`));
-      await beta.recorder.waitForChat(new RegExp(`${BOT_BETA} acaba de entrar por primera vez`));
+      await alpha.recorder.waitForChat(chatRe('first_join_actions', BOT_ALPHA));
+      await alpha.recorder.waitForChat(chatRe('first_join_actions', BOT_BETA));
+      await beta.recorder.waitForChat(chatRe('first_join_actions', BOT_ALPHA));
+      await beta.recorder.waitForChat(chatRe('first_join_actions', BOT_BETA));
 
       await sleep(500);
       assert.equal(alpha.recorder.titles.filter((t) => t.text === 'Toma un shot').length, 1, `${BOT_ALPHA} must fire Toma un shot once`);

@@ -50,6 +50,9 @@ scoreboard objectives add mortes deathCount
 # Sem morrer
 scoreboard objectives add sem_morrer minecraft.custom:minecraft.time_since_death
 
+# Sorteio das versoes alternativas das mensagens do chat
+scoreboard objectives add variacao dummy
+
 # Da a tag init a quem ja esta online na instalacao/reload,
 # para que nao tomem o shot de "primeiro join" no meio da sessao
 tag @a[tag=!init] add init

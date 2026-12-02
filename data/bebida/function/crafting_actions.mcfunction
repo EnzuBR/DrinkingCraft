@@ -6,6 +6,6 @@ title @s title {"text":"Toma un shot","color":"gold","bold":true}
 
 playsound minecraft:entity.wither.ambient player @s ~ ~ ~ 1 1
 
-tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"dark_aqua","bold":false},{"text":" ya consiguió una mesa de crafteo. ¿Qué eres, un speedrunner? Toma un shot para relajarte.","color":"dark_aqua","bold":false}]
+tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"dark_aqua","bold":false},{"text":" ya consiguió una mesa de crafteo. ¿Se cree que esto es un speedrun? ¡Toma un shot y relájate!","color":"dark_aqua","bold":false}]
 
 scoreboard players set $global crafting 0

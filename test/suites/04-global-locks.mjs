@@ -397,7 +397,7 @@ export function registerSuite04(suite, test) {
           await sleep(300);
           assert.equal(alpha.recorder.titles.filter((t) => t.text === milestone.title).length, 1, 'Simultaneous trial call must fire title once on BotAlpha');
           assert.equal(beta.recorder.titles.filter((t) => t.text === milestone.title).length, 1, 'Simultaneous trial call must fire title once on BotBeta');
-          assert.equal(alpha.recorder.chats.filter((c) => c.text.includes(milestone.chatContains)).length, 1, 'Simultaneous trial call must broadcast chat once');
+          assert.equal(alpha.recorder.chats.filter((c) => new RegExp(milestone.chatContains).test(c.text)).length, 1, 'Simultaneous trial call must broadcast chat once');
         } else {
           await server.cmd(`advancement grant ${BOT_ALPHA} only bebida:${milestone.adv}`);
           await assertMilestoneTriggered(milestone, bots, server);

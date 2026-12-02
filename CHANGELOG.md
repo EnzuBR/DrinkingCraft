@@ -9,10 +9,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). P
 
 Minecraft Java Edition 26.3 (Wilderness Bound) — Data Pack format `121.0`.
 
+### Añadido
+
+- Mensajes alternativos en el chat para los 13 eventos más frecuentes: morir, sobrevivir 10 minutos, minar diamante, oro, esmeralda, hierro, carbón u obsidiana, romper equipo, matar un mob pasivo, usar un Tótem de la inmortalidad, entrar por primera vez y conseguir tarde una mesa de crafteo. Cada uno elige al azar uno de entre 3 y 6 mensajes, para que el mismo chiste no se repita en partidas largas.
+
 ### Cambiado
 
+- Reescritos todos los títulos y mensajes del chat con un lenguaje más natural de juego de beber. Los títulos ahora son `"Toma un trago"`, `"Toma un shot"`, `"Hasta el fondo"`, `"Todos beben"`, `"Ronda de shots"` y `"Elige a tu víctima"`, con `"Que tome un trago"` / `"Que tome un shot"` como subtítulos.
+- `/function bebida:uninstall` también elimina el nuevo scoreboard `variacao`, que elige los mensajes del chat (31 scoreboards en total).
 - Actualizado `pack.png` al nuevo icono en alta resolución de DrinkingCraft en todas las ediciones.
-- Ajustado el orden de prioridad por tick para que morir (`"Termínate tu bebida"`) se ejecute siempre después de las comprobaciones de minería en el mismo tick y su título nunca sea sobrescrito por alertas de minerales.
+- Ajustado el orden de prioridad por tick para que morir (`"Hasta el fondo"`) se ejecute siempre después de las comprobaciones de minería en el mismo tick y su título nunca sea sobrescrito por alertas de minerales.
 
 ### Corregido
 

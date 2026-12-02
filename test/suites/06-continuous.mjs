@@ -19,6 +19,7 @@ import {
   ensureBotsConnected,
   sleep,
 } from '../lib/bot.mjs';
+import { chatRe } from '../lib/messages.mjs';
 
 export function registerSuite06(suite, test) {
   suite('06 - Continuous & Repeatable Events (morte, sem_morrer, quebrou, crafting, totem, passivos)', () => {
@@ -43,15 +44,15 @@ export function registerSuite06(suite, test) {
 
       await server.cmd(`kill ${BOT_ALPHA}`);
 
-      const title = await alpha.recorder.waitForTitle('Bébelo todo');
+      const title = await alpha.recorder.waitForTitle('Hasta el fondo');
       assert.equal(title.subtitleAtTime, '', `morte should clear subtitle, got "${title.subtitleAtTime}"`);
       await alpha.recorder.waitForSound('block.anvil.place');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} murió y ahora tiene que terminarse su bebida.`));
+      await alpha.recorder.waitForChat(chatRe('morte_actions', BOT_ALPHA));
 
-      await beta.recorder.waitForChat(new RegExp(`${BOT_ALPHA} murió y ahora tiene que terminarse su bebida.`));
+      await beta.recorder.waitForChat(chatRe('morte_actions', BOT_ALPHA));
       await beta.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /block\.anvil\.place/ }, 1500);
 
-      await alpha.recorder.expectNone({ chatMatcher: /demasiado tiempo sin morir/ }, 200);
+      await alpha.recorder.expectNone({ chatMatcher: chatRe('sem_morrer_actions') }, 200);
 
       const mortes = await getScore(server.rcon, BOT_ALPHA, 'mortes');
       assert.equal(mortes.hasScore, false, 'mortes score must be reset after morte_actions');
@@ -70,20 +71,20 @@ export function registerSuite06(suite, test) {
 
       await server.cmd('kill @a');
 
-      await alpha.recorder.waitForTitle('Bébelo todo');
-      await beta.recorder.waitForTitle('Bébelo todo');
+      await alpha.recorder.waitForTitle('Hasta el fondo');
+      await beta.recorder.waitForTitle('Hasta el fondo');
       await alpha.recorder.waitForSound('block.anvil.place');
       await beta.recorder.waitForSound('block.anvil.place');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} murió y ahora tiene que terminarse su bebida.`));
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_BETA} murió y ahora tiene que terminarse su bebida.`));
-      await beta.recorder.waitForChat(new RegExp(`${BOT_ALPHA} murió y ahora tiene que terminarse su bebida.`));
-      await beta.recorder.waitForChat(new RegExp(`${BOT_BETA} murió y ahora tiene que terminarse su bebida.`));
+      await alpha.recorder.waitForChat(chatRe('morte_actions', BOT_ALPHA));
+      await alpha.recorder.waitForChat(chatRe('morte_actions', BOT_BETA));
+      await beta.recorder.waitForChat(chatRe('morte_actions', BOT_ALPHA));
+      await beta.recorder.waitForChat(chatRe('morte_actions', BOT_BETA));
       await sleep(350);
 
-      assert.equal(alpha.recorder.titles.filter((t) => t.text === 'Bébelo todo').length, 1, 'Simultaneous kill @a: BotAlpha must fire once');
-      assert.equal(beta.recorder.titles.filter((t) => t.text === 'Bébelo todo').length, 1, 'Simultaneous kill @a: BotBeta must fire once');
-      await alpha.recorder.expectNone({ chatMatcher: /demasiado tiempo sin morir/ }, 100);
-      await beta.recorder.expectNone({ chatMatcher: /demasiado tiempo sin morir/ }, 100);
+      assert.equal(alpha.recorder.titles.filter((t) => t.text === 'Hasta el fondo').length, 1, 'Simultaneous kill @a: BotAlpha must fire once');
+      assert.equal(beta.recorder.titles.filter((t) => t.text === 'Hasta el fondo').length, 1, 'Simultaneous kill @a: BotBeta must fire once');
+      await alpha.recorder.expectNone({ chatMatcher: chatRe('sem_morrer_actions') }, 100);
+      await beta.recorder.expectNone({ chatMatcher: chatRe('sem_morrer_actions') }, 100);
 
       assert.equal((await getScore(server.rcon, BOT_ALPHA, 'mortes')).hasScore, false);
       assert.equal((await getScore(server.rcon, BOT_BETA, 'mortes')).hasScore, false);
@@ -123,8 +124,8 @@ export function registerSuite06(suite, test) {
       const countSounds = (bot, sound) => bot.recorder.sounds.filter((s) => s.name.includes(sound)).length;
       const countChats = (bot, regex) => bot.recorder.chats.filter((c) => regex.test(c.text)).length;
 
-      const alphaChatRe = new RegExp(`${BOT_ALPHA} lleva demasiado tiempo sin morir`);
-      const betaChatRe = new RegExp(`${BOT_BETA} lleva demasiado tiempo sin morir`);
+      const alphaChatRe = chatRe('sem_morrer_actions', BOT_ALPHA);
+      const betaChatRe = chatRe('sem_morrer_actions', BOT_BETA);
 
       // Reset both players; BotAlpha counts naturally from 0, BotBeta starts offset at 6000
       await server.cmd(`scoreboard players reset ${BOT_ALPHA} sem_morrer`);
@@ -134,21 +135,21 @@ export function registerSuite06(suite, test) {
 
       // Phase 1: Sprint 5800 ticks -> BotAlpha ~5800, BotBeta ~11800 -> NEITHER should fire
       await sprintTicks(5800);
-      assert.equal(countTitles(alpha, 'Bebe'), 0, 'BotAlpha must not fire before 12000 ticks');
-      assert.equal(countTitles(beta, 'Bebe'), 0, 'BotBeta must not fire before 12000 ticks');
-      assert.equal(countChats(alpha, /demasiado tiempo sin morir/), 0, 'No sem_morrer chat before 12000 ticks');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 0, 'BotAlpha must not fire before 12000 ticks');
+      assert.equal(countTitles(beta, 'Toma un trago'), 0, 'BotBeta must not fire before 12000 ticks');
+      assert.equal(countChats(alpha, chatRe('sem_morrer_actions')), 0, 'No sem_morrer chat before 12000 ticks');
 
       // Phase 2: Sprint 350 ticks -> BotBeta crosses 12000 (fires once), BotAlpha ~6150 (untouched)
       await sprintTicks(350);
       await sleep(500); // wait ~10 extra real ticks to verify no spam
 
-      assert.equal(countTitles(beta, 'Bebe'), 1, 'BotBeta must fire Bebe exactly once at 12000 ticks');
+      assert.equal(countTitles(beta, 'Toma un trago'), 1, 'BotBeta must fire Bebe exactly once at 12000 ticks');
       assert.equal(beta.recorder.titles[0].subtitleAtTime, '', 'sem_morrer must clear subtitle');
       assert.equal(countSounds(beta, 'entity.experience_orb.pickup'), 1, 'BotBeta must hear XP sound exactly once');
       assert.equal(countChats(alpha, betaChatRe), 1, 'Global chat for BotBeta must appear exactly once');
       assert.equal(countChats(beta, betaChatRe), 1, 'BotBeta chat must appear exactly once');
 
-      assert.equal(countTitles(alpha, 'Bebe'), 0, 'BotAlpha must not fire when BotBeta hits 12000');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 0, 'BotAlpha must not fire when BotBeta hits 12000');
       assert.equal(countSounds(alpha, 'entity.experience_orb.pickup'), 0, 'BotAlpha must not hear XP sound when BotBeta fires');
       assert.equal(countChats(alpha, alphaChatRe), 0, 'BotAlpha must have no sem_morrer chat yet');
 
@@ -161,20 +162,20 @@ export function registerSuite06(suite, test) {
       alpha.recorder.clear();
       beta.recorder.clear();
       await sprintTicks(5600);
-      assert.equal(countTitles(alpha, 'Bebe'), 0, 'BotAlpha must not fire prematurely (~11750 ticks)');
-      assert.equal(countTitles(beta, 'Bebe'), 0, 'BotBeta must not fire prematurely (~5750 ticks)');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 0, 'BotAlpha must not fire prematurely (~11750 ticks)');
+      assert.equal(countTitles(beta, 'Toma un trago'), 0, 'BotBeta must not fire prematurely (~5750 ticks)');
 
       // Phase 4: Sprint 450 ticks -> BotAlpha crosses its 1st real 12000 ticks from 0 -> fires ONCE, no spam
       await sprintTicks(450);
       await sleep(500);
 
-      assert.equal(countTitles(alpha, 'Bebe'), 1, 'BotAlpha must fire Bebe exactly once at 12000 ticks (cycle 1)');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 1, 'BotAlpha must fire Bebe exactly once at 12000 ticks (cycle 1)');
       assert.equal(alpha.recorder.titles[0].subtitleAtTime, '', 'sem_morrer (cycle 1) must clear subtitle');
       assert.equal(countSounds(alpha, 'entity.experience_orb.pickup'), 1, 'BotAlpha must hear XP sound exactly once (cycle 1)');
       assert.equal(countChats(alpha, alphaChatRe), 1, 'BotAlpha chat must appear exactly once (cycle 1)');
       assert.equal(countChats(beta, alphaChatRe), 1, 'BotBeta must see BotAlpha chat exactly once (cycle 1)');
 
-      assert.equal(countTitles(beta, 'Bebe'), 0, 'BotBeta must not fire when BotAlpha hits 12000');
+      assert.equal(countTitles(beta, 'Toma un trago'), 0, 'BotBeta must not fire when BotAlpha hits 12000');
       assert.equal(countSounds(beta, 'entity.experience_orb.pickup'), 0, 'BotBeta must not hear XP sound when BotAlpha fires');
 
       const alphaAfter1 = await getScore(server.rcon, BOT_ALPHA, 'sem_morrer');
@@ -186,10 +187,10 @@ export function registerSuite06(suite, test) {
       alpha.recorder.clear();
       beta.recorder.clear();
       await sprintTicks(11000);
-      assert.equal(countTitles(beta, 'Bebe'), 1, 'BotBeta must fire exactly once on its 2nd 12000-tick cycle');
+      assert.equal(countTitles(beta, 'Toma un trago'), 1, 'BotBeta must fire exactly once on its 2nd 12000-tick cycle');
       assert.equal(countSounds(beta, 'entity.experience_orb.pickup'), 1, 'BotBeta must hear XP sound exactly once on cycle 2');
       assert.equal(countChats(alpha, betaChatRe), 1, 'BotBeta cycle 2 chat must appear exactly once');
-      assert.equal(countTitles(alpha, 'Bebe'), 0, 'BotAlpha must NOT fire again before another full 12000 ticks pass');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 0, 'BotAlpha must NOT fire again before another full 12000 ticks pass');
       assert.equal(countChats(alpha, alphaChatRe), 0, 'BotAlpha must have no chat before another 12000 ticks pass');
 
       // Phase 6: Sprint 1000 ticks -> BotAlpha completes its 2nd real 12000-tick cycle -> fires ONCE, no spam
@@ -198,10 +199,10 @@ export function registerSuite06(suite, test) {
       await sprintTicks(1000);
       await sleep(500);
 
-      assert.equal(countTitles(alpha, 'Bebe'), 1, 'BotAlpha must fire Bebe exactly once after another 12000 ticks (cycle 2)');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 1, 'BotAlpha must fire Bebe exactly once after another 12000 ticks (cycle 2)');
       assert.equal(countSounds(alpha, 'entity.experience_orb.pickup'), 1, 'BotAlpha must hear XP sound exactly once (cycle 2)');
       assert.equal(countChats(alpha, alphaChatRe), 1, 'BotAlpha cycle 2 chat must appear exactly once');
-      assert.equal(countTitles(beta, 'Bebe'), 0, 'BotBeta must remain silent during BotAlpha cycle 2');
+      assert.equal(countTitles(beta, 'Toma un trago'), 0, 'BotBeta must remain silent during BotAlpha cycle 2');
 
       const alphaAfter2 = await getScore(server.rcon, BOT_ALPHA, 'sem_morrer');
       assert.ok(!alphaAfter2.hasScore || alphaAfter2.value < 1200, `BotAlpha counter must reset after cycle 2, got ${alphaAfter2.value}`);
@@ -212,12 +213,12 @@ export function registerSuite06(suite, test) {
       await server.cmd(`scoreboard players set ${BOT_ALPHA} sem_morrer 11990`);
       await server.cmd(`scoreboard players set ${BOT_BETA} sem_morrer 11990`);
 
-      await alpha.recorder.waitForTitle('Bebe', 6000);
-      await beta.recorder.waitForTitle('Bebe', 6000);
+      await alpha.recorder.waitForTitle('Toma un trago', 6000);
+      await beta.recorder.waitForTitle('Toma un trago', 6000);
       await sleep(500);
 
-      assert.equal(countTitles(alpha, 'Bebe'), 1, 'Simultaneous: BotAlpha must fire exactly once');
-      assert.equal(countTitles(beta, 'Bebe'), 1, 'Simultaneous: BotBeta must fire exactly once');
+      assert.equal(countTitles(alpha, 'Toma un trago'), 1, 'Simultaneous: BotAlpha must fire exactly once');
+      assert.equal(countTitles(beta, 'Toma un trago'), 1, 'Simultaneous: BotBeta must fire exactly once');
       assert.equal(countSounds(alpha, 'entity.experience_orb.pickup'), 1, 'Simultaneous: BotAlpha sound must play once');
       assert.equal(countSounds(beta, 'entity.experience_orb.pickup'), 1, 'Simultaneous: BotBeta sound must play once');
       assert.equal(countChats(alpha, alphaChatRe), 1, 'Simultaneous: BotAlpha chat once');
@@ -239,16 +240,16 @@ export function registerSuite06(suite, test) {
       await equipHotbar0(server.rcon, alpha, 'minecraft:wooden_pickaxe[minecraft:damage=57]');
       await placeAndDig(server.rcon, alpha, DIG_BLOCK_POS, 'minecraft:stone');
 
-      await alpha.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/, chatMatcher: /rompió una pieza de equipo/ }, 400);
+      await alpha.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/, chatMatcher: chatRe('quebrou_actions') }, 400);
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'Tool dropping to durability 1 (not 0) must not trigger bebida:quebrou');
 
       // Same pickaxe now has 1 durability left -> next dig breaks it (1 -> 0)
       await placeAndDig(server.rcon, alpha, DIG_BLOCK_POS, 'minecraft:stone');
-      const title1 = await alpha.recorder.waitForTitle('Bebe');
+      const title1 = await alpha.recorder.waitForTitle('Toma un trago');
       assert.equal(title1.subtitleAtTime, '', 'quebrou (1) should have empty subtitle');
       await alpha.recorder.waitForSound('entity.experience_orb.pickup');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} rompió una pieza de equipo y ahora tiene que beber.`));
-      await beta.recorder.waitForChat(new RegExp(`${BOT_ALPHA} rompió una pieza de equipo`));
+      await alpha.recorder.waitForChat(chatRe('quebrou_actions', BOT_ALPHA));
+      await beta.recorder.waitForChat(chatRe('quebrou_actions', BOT_ALPHA));
       await beta.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/ }, 300);
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'bebida:quebrou must auto-revoke (#1)');
 
@@ -258,10 +259,10 @@ export function registerSuite06(suite, test) {
       await equipHotbar0(server.rcon, alpha, 'minecraft:wooden_shovel[minecraft:damage=58]');
       await placeAndDig(server.rcon, alpha, DIG_BLOCK_POS, 'minecraft:dirt');
 
-      const title2 = await alpha.recorder.waitForTitle('Bebe');
+      const title2 = await alpha.recorder.waitForTitle('Toma un trago');
       assert.equal(title2.subtitleAtTime, '', 'quebrou (2) should have empty subtitle');
       await alpha.recorder.waitForSound('entity.experience_orb.pickup');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} rompió una pieza de equipo y ahora tiene que beber.`));
+      await alpha.recorder.waitForChat(chatRe('quebrou_actions', BOT_ALPHA));
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'bebida:quebrou must auto-revoke (#2)');
 
       // Ensure $global elytra_first is locked so running 06-continuous standalone won't trigger bebida:elytra
@@ -280,7 +281,7 @@ export function registerSuite06(suite, test) {
       await server.cmd(`gamemode creative ${BOT_ALPHA}`);
       await preparePlayer(server.rcon, alpha, { ...ARENA_POS, gamemode: 'survival' });
 
-      await alpha.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/, chatMatcher: /rompió una pieza de equipo/ }, 400);
+      await alpha.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/, chatMatcher: chatRe('quebrou_actions') }, 400);
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'quebrou'), false, 'Elytra durability > 1 must not trigger bebida:quebrou');
 
       // Boundary 3b: Elytra durability 2 -> 1 (max durability 432 -> damage 430 leaves 2; 1s of gliding drops to 1)
@@ -296,7 +297,7 @@ export function registerSuite06(suite, test) {
 
       let elytraTriggered = false;
       for (let step = 0; step < 30; step++) {
-        if (alpha.recorder.titles.some((t) => t.text === 'Bebe')) {
+        if (alpha.recorder.titles.some((t) => t.text === 'Toma un trago')) {
           elytraTriggered = true;
           break;
         }
@@ -317,9 +318,9 @@ export function registerSuite06(suite, test) {
 
       assert.equal(elytraTriggered, true, 'Elytra reaching durability 1 must trigger bebida:quebrou');
       await alpha.recorder.waitForSound('entity.experience_orb.pickup');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} rompió una pieza de equipo`));
+      await alpha.recorder.waitForChat(chatRe('quebrou_actions', BOT_ALPHA));
       assert.equal(
-        alpha.recorder.titles.filter((t) => t.text === 'Bebe').length,
+        alpha.recorder.titles.filter((t) => t.text === 'Toma un trago').length,
         1,
         'Elytra reaching durability 1 must trigger Bebe exactly once',
       );
@@ -338,13 +339,13 @@ export function registerSuite06(suite, test) {
       await alpha.lookAt(axeTarget.position.offset(0, 1.0, 0), true);
       await alpha.attack(axeTarget);
       await waitForCondition(
-        () => alpha.recorder.titles.some((t) => t.text === 'Bebe'),
+        () => alpha.recorder.titles.some((t) => t.text === 'Toma un trago'),
         'wooden_axe multi-durability break Bebe title',
         4000,
       );
       await sleep(250);
       assert.equal(
-        alpha.recorder.titles.filter((t) => t.text === 'Bebe').length,
+        alpha.recorder.titles.filter((t) => t.text === 'Toma un trago').length,
         1,
         'wooden_axe dropping 2 -> 0 must trigger Bebe exactly once',
       );
@@ -372,9 +373,9 @@ export function registerSuite06(suite, test) {
       const alphaTitle = await alpha.recorder.waitForTitle('Toma un shot');
       assert.equal(alphaTitle.subtitleAtTime, '', 'crafting_actions must have empty subtitle');
       await alpha.recorder.waitForSound('entity.wither.ambient');
-      await alpha.recorder.waitForChat(/¿Qué eres, un speedrunner\?/);
+      await alpha.recorder.waitForChat(chatRe('crafting_actions'));
 
-      await beta.recorder.waitForChat(/¿Qué eres, un speedrunner\?/);
+      await beta.recorder.waitForChat(chatRe('crafting_actions'));
       await beta.recorder.expectNone(
         {
           titleMatcher: /.*/,
@@ -383,7 +384,7 @@ export function registerSuite06(suite, test) {
         300,
       );
 
-      await alpha.recorder.expectNone({ titleMatcher: /^Bebe$/, chatMatcher: /mesa de crafteo defectuosa/ }, 900);
+      await alpha.recorder.expectNone({ titleMatcher: /^Toma un trago$/, chatMatcher: chatRe('crafting_actions2') }, 900);
       assert.equal((await getScore(server.rcon, '$global', 'crafting')).value, 0, '$global crafting must be 0');
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'crafting'), true, 'bebida:crafting must remain granted on BotAlpha');
 
@@ -400,7 +401,7 @@ export function registerSuite06(suite, test) {
       assert.equal(beta.recorder.titles.find((t) => t.text === 'Toma un shot'), undefined, '2nd player must NEVER trigger crafting_actions (Toma un shot)');
       assert.equal(await hasAdvancement(server.rcon, BOT_BETA, 'crafting'), true, 'bebida:crafting must remain granted on BotBeta even if 33% RNG misses');
 
-      let gotDrink = beta.recorder.titles.some((t) => t.text === 'Bebe');
+      let gotDrink = beta.recorder.titles.some((t) => t.text === 'Toma un trago');
       if (!gotDrink) {
         // Giving another crafting_table while advancement stays granted must NOT re-roll 33% RNG
         beta.recorder.clear();
@@ -421,19 +422,19 @@ export function registerSuite06(suite, test) {
         const shotHit = beta.recorder.titles.find((t) => t.text === 'Toma un shot');
         assert.equal(shotHit, undefined, '2nd player must NEVER trigger crafting_actions (Toma un shot)');
 
-        if (beta.recorder.titles.some((t) => t.text === 'Bebe')) {
+        if (beta.recorder.titles.some((t) => t.text === 'Toma un trago')) {
           gotDrink = true;
           break;
         }
       }
 
       assert.equal(gotDrink, true, '2nd player did not hit 33% crafting_actions2 within 40 attempts');
-      const betaTitle = await beta.recorder.waitForTitle('Bebe');
+      const betaTitle = await beta.recorder.waitForTitle('Toma un trago');
       assert.equal(betaTitle.subtitleAtTime, '', 'crafting_actions2 must have empty subtitle');
       await beta.recorder.waitForSound('entity.experience_orb.pickup');
-      await beta.recorder.waitForChat(new RegExp(`${BOT_BETA} consiguió una mesa de crafteo defectuosa`));
+      await beta.recorder.waitForChat(chatRe('crafting_actions2', BOT_BETA));
 
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_BETA} consiguió una mesa de crafteo defectuosa`));
+      await alpha.recorder.waitForChat(chatRe('crafting_actions2', BOT_BETA));
       await alpha.recorder.expectNone(
         {
           titleMatcher: /.*/,
@@ -470,13 +471,13 @@ export function registerSuite06(suite, test) {
         }
         await server.cmd(`damage ${BOT_ALPHA} 100 minecraft:generic`);
 
-        const title = await alpha.recorder.waitForTitle('Bebe');
+        const title = await alpha.recorder.waitForTitle('Toma un trago');
         assert.equal(title.subtitleAtTime, '', `totem (${c.label}) must have empty subtitle`);
         await alpha.recorder.waitForSound('entity.experience_orb.pickup');
-        await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} engañó a la muerte con un Tótem de la inmortalidad`));
-        await alpha.recorder.expectNone({ titleMatcher: /Bébelo todo/, chatMatcher: /murió y ahora tiene que terminarse/ }, 200);
+        await alpha.recorder.waitForChat(chatRe('totem_actions', BOT_ALPHA));
+        await alpha.recorder.expectNone({ titleMatcher: /Hasta el fondo/, chatMatcher: chatRe('morte_actions') }, 200);
 
-        await beta.recorder.waitForChat(new RegExp(`${BOT_ALPHA} engañó a la muerte con un Tótem de la inmortalidad`));
+        await beta.recorder.waitForChat(chatRe('totem_actions', BOT_ALPHA));
         await beta.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/ }, 250);
 
         assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'totem'), false, `bebida:totem must auto-revoke (${c.label})`);
@@ -512,7 +513,7 @@ export function registerSuite06(suite, test) {
       await server.cmd(`damage @e[tag=test_zhorse,limit=1] 100 minecraft:player_attack by ${BOT_ALPHA}`);
       await sleep(250);
       await server.cmd('kill @e[type=item]').catch(() => {});
-      await alpha.recorder.expectNone({ chatMatcher: /mató a un animal indefenso/, titleMatcher: /^Bebe$/ }, 250);
+      await alpha.recorder.expectNone({ chatMatcher: chatRe('passivos_actions'), titleMatcher: /^Toma un trago$/ }, 250);
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'passivos'), false);
 
       // Positive physical kills across multiple #bebida:passivos species (pig, sheep, armadillo)
@@ -539,7 +540,7 @@ export function registerSuite06(suite, test) {
           false,
           `bebida:passivos must auto-revoke immediately after killing ${species}`,
         );
-        if (alpha.recorder.titles.some((t) => t.text === 'Bebe')) {
+        if (alpha.recorder.titles.some((t) => t.text === 'Toma un trago')) {
           hit = true;
           break;
         }
@@ -550,7 +551,7 @@ export function registerSuite06(suite, test) {
         for (let attempt = 0; attempt < 300; attempt++) {
           await server.cmd(`advancement grant ${BOT_ALPHA} only bebida:passivos`);
           await sleep(20);
-          if (alpha.recorder.titles.some((t) => t.text === 'Bebe')) {
+          if (alpha.recorder.titles.some((t) => t.text === 'Toma un trago')) {
             hit = true;
             break;
           }
@@ -558,11 +559,11 @@ export function registerSuite06(suite, test) {
       }
 
       assert.equal(hit, true, 'passivos did not trigger passivos_actions within RNG attempts');
-      const title = await alpha.recorder.waitForTitle('Bebe');
+      const title = await alpha.recorder.waitForTitle('Toma un trago');
       assert.equal(title.subtitleAtTime, '', 'passivos_actions must have empty subtitle');
       await alpha.recorder.waitForSound('entity.experience_orb.pickup');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_ALPHA} mató a un animal indefenso y ahora tiene que beber.`));
-      await beta.recorder.waitForChat(new RegExp(`${BOT_ALPHA} mató a un animal indefenso`));
+      await alpha.recorder.waitForChat(chatRe('passivos_actions', BOT_ALPHA));
+      await beta.recorder.waitForChat(chatRe('passivos_actions', BOT_ALPHA));
       assert.equal(await hasAdvancement(server.rcon, BOT_ALPHA, 'passivos'), false);
     });
   });

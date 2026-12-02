@@ -1,9 +1,13 @@
 title @s times 10t 60t 20t
 
-title @s subtitle {"text":"Para beber","color":"white","bold":false}
+title @s subtitle {"text":"Que tome un trago","color":"white","bold":false}
 
-title @s title {"text":"Elige a alguien","color":"gold","bold":true}
+title @s title {"text":"Elige a tu víctima","color":"gold","bold":true}
 
 playsound minecraft:entity.experience_orb.pickup player @s ~ ~ ~ 1 1
 
-tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"green","bold":false},{"text":" picó una esmeralda muy brillante y puede elegir a alguien para beber.","color":"green","bold":false}]
+# Sorteia uma das 3 versoes da mensagem do chat
+execute store result score $msg variacao run random value 1..3
+execute if score $msg variacao matches 1 run tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"green","bold":false},{"text":" encontró una esmeralda reluciente. ¡Le toca elegir quién bebe!","color":"green","bold":false}]
+execute if score $msg variacao matches 2 run tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"green","bold":false},{"text":" encontró una esmeralda y los aldeanos ya están mirando. ¡Que elija quién bebe!","color":"green","bold":false}]
+execute if score $msg variacao matches 3 run tellraw @a [{"text":"<DrinkingCraft> ","color":"gold","bold":true},{"selector":"@s","color":"green","bold":false},{"text":" encontró esmeralda, el mineral más raro del Overworld. ¡Le toca elegir quién bebe!","color":"green","bold":false}]
