@@ -4,7 +4,7 @@ Um mod e datapack que transforma o Minecraft em um jogo de bebida. Cada minério
 
 ![Exemplo de como fica a mensagem na tela](https://cdn.modrinth.com/data/cached_images/7684b7006b816873d0f73e328ab49da0b437e8f9_0.webp)
 
-![Montagem mostrando eventos do DrinkingCraft](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/demo.gif)
+![Montagem mostrando eventos do DrinkingCraft](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/PTBR/media/demo.gif)
 
 ## Como funciona
 
@@ -66,7 +66,7 @@ Execute `/function bebida:uninstall` antes de remover o datapack para limpar tod
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/I2I0149EW0)
 
 ## Outros idiomas
-[![USA](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_us_32.png)](https://modrinth.com/datapack/drinkingcraft) [![BR](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_br_32.png)](https://modrinth.com/datapack/drinkingcraft-ptbr) [![ES](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_es_32.png)](https://modrinth.com/datapack/drinkingcraft-es)
+[![USA](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_us_32.png)](https://modrinth.com/datapack/drinkingcraft) [![BR](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_br_32.png)](https://modrinth.com/datapack/drinkingcraft-ptbr) [![ES](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_es_32.png)](https://modrinth.com/datapack/drinkingcraft-es)
 
 ---
 
@@ -84,4 +84,4 @@ Every event fires the same way: a title flashes on screen, a sound plays, and a 
 Run `/function bebida:uninstall` before removing the datapack, it cleans up every scoreboard, tag, and advancement DrinkingCraft added, so nothing lingers behind.
 
 ## Other languages
-[![USA](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_us_32.png)](https://modrinth.com/datapack/drinkingcraft) [![BR](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_br_32.png)](https://modrinth.com/datapack/drinkingcraft-ptbr) [![ES](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ENG/media/assets/flag_es_32.png)](https://modrinth.com/datapack/drinkingcraft-es)
+[![USA](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_us_32.png)](https://modrinth.com/datapack/drinkingcraft) [![BR](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_br_32.png)](https://modrinth.com/datapack/drinkingcraft-ptbr) [![ES](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/assets/flag_es_32.png)](https://modrinth.com/datapack/drinkingcraft-es)

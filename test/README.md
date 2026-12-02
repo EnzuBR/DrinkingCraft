@@ -111,7 +111,7 @@ Sempre que adicionar ou modificar qualquer mecânica no datapack, verifique os i
 - [ ] **Objetivo `$global`**: adicionado em `.load.mcfunction`, sem colidir com nenhum objetivo existente, e usado **exatamente com o mesmo nome** em `<evento>.mcfunction` e `scoreboard players set $global <obj> 0` em `<evento>_actions.mcfunction`.
 - [ ] **Paridade `uninstall.mcfunction`**: adicionados `advancement revoke @a only bebida:<evento>` e `scoreboard objectives remove <obj>`.
 - [ ] **Trava do 2º jogador**: confirmar na suíte `04-global-locks` que o 1º jogador dispara e o 2º jogador não dispara nem recebe título/som/chat.
-- [ ] **Idioma da branch**: confirmar que textos de UI (`title`, `subtitle`, `tellraw`) estão em inglês na branch `ENG` (ou português BR na `main`).
+- [ ] **Idioma da branch**: confirmar que textos de UI (`title`, `subtitle`, `tellraw`) estão em inglês na branch `main` (português BR na `PTBR` e espanhol na `ES`).
 
 ### B. Novo Evento de Mineração / Tick / RNG
 - [ ] **Variantes completas**: todas as variantes do bloco existem como objetivos separados em `.load.mcfunction` e `uninstall.mcfunction` (normal, `deepslate_*`, variantes de Nether/crying se houver).

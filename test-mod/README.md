@@ -69,8 +69,8 @@ npm --prefix test-mod ci
 .\test-mod\run-tests.ps1
 
 # Testar explicitamente um .jar e loader específico
-.\test-mod\run-tests.ps1 --jar releases\ENG\drinkingcraft-eng-4.0.jar --loader fabric
-.\test-mod\run-tests.ps1 --jar releases\ENG\drinkingcraft-eng-4.0.jar --loader neoforge,forge
+.\test-mod\run-tests.ps1 --jar releases\ENG\drinkingcraft-4.0.jar --loader fabric
+.\test-mod\run-tests.ps1 --jar releases\ENG\drinkingcraft-4.0.jar --loader neoforge,forge
 
 # Filtrar suíte/teste específico, logs completos e modo offline (após 1º download)
 .\test-mod\run-tests.ps1 --loader neoforge --only 05-mining --skip-download --verbose
