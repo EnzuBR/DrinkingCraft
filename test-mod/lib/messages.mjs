@@ -1,4 +1,4 @@
-// Catálogo das mensagens do chat da v4.1 nos 3 idiomas (en = ENG, pt = main, es = ES).
+// Catálogo das mensagens do chat da v4.1 nos 3 idiomas (en = main, pt = PTBR, es = ES).
 // {p} = nome do jogador que ativou o evento. Eventos com mais de uma versão sorteiam uma a cada disparo.
 
 export const CHAT_VARIANTS = {
