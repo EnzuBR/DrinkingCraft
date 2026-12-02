@@ -61,7 +61,7 @@ export function inspectModJar(jarPath, destDir = JAR_INSPECT_DIR) {
   let lang = null;
   if (firstJoinText.includes('Take a shot')) {
     lang = 'en';
-  } else if (firstJoinText.includes('Dê um shot')) {
+  } else if (firstJoinText.includes('Dá um shot') || firstJoinText.includes('Dê um shot')) {
     lang = 'pt';
   } else if (firstJoinText.includes('Toma un shot')) {
     lang = 'es';

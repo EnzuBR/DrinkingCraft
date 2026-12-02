@@ -19,6 +19,7 @@ import {
   ensureBotsConnected,
   sleep,
 } from '../lib/bot.mjs';
+import { chatRe } from '../lib/messages.mjs';
 
 export function registerSuite05(suite, test) {
   suite('05 - Mining (13 Block Variants, Scoreboard Reset, Silk Touch & RNG)', () => {
@@ -99,11 +100,11 @@ export function registerSuite05(suite, test) {
           }
         }
         assert.equal(hit, true, `Obsidian (${variant.obj}) failed to trigger within 300 tries while holding Silk Touch`);
-        const t = await alpha.recorder.waitForTitle('Beba');
+        const t = await alpha.recorder.waitForTitle('Dá um gole');
         assert.equal(t.subtitleAtTime, '', 'obsidian should send empty subtitle');
         await alpha.recorder.waitForSound('entity.experience_orb.pickup');
-        await alpha.recorder.waitForChat(/quebrou um obsidian meio mal/);
-        await beta.recorder.waitForChat(/quebrou um obsidian meio mal/);
+        await alpha.recorder.waitForChat(chatRe('obsidian_actions'));
+        await beta.recorder.waitForChat(chatRe('obsidian_actions'));
         await beta.recorder.expectNone({ titleMatcher: /.*/, soundMatcher: /entity\.experience_orb\.pickup/ }, 200);
         assert.equal((await getScore(server.rcon, BOT_ALPHA, variant.obj)).hasScore, false);
       }
@@ -287,11 +288,11 @@ export function registerSuite05(suite, test) {
       }
 
       assert.equal(triggered, true, 'BotBeta (no Silk Touch) must trigger diamante within 200 attempts');
-      const betaTitle = await beta.recorder.waitForTitle('Todos bebem');
+      const betaTitle = await beta.recorder.waitForTitle('Todo mundo bebe');
       assert.equal(betaTitle.subtitleAtTime, 'Menos você', `BotBeta (no Silk Touch) must be the trigger player, got "${betaTitle.subtitleAtTime}"`);
-      const alphaTitle = await alpha.recorder.waitForTitle('Todos bebem');
+      const alphaTitle = await alpha.recorder.waitForTitle('Todo mundo bebe');
       assert.equal(alphaTitle.subtitleAtTime, `Menos ${BOT_BETA}`, `BotAlpha (Silk Touch) must never trigger and must see "Menos ${BOT_BETA}", got "${alphaTitle.subtitleAtTime}"`);
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_BETA} encontrou um belo diamante`));
+      await alpha.recorder.waitForChat(chatRe('diamante_actions', BOT_BETA));
     });
   });
 }

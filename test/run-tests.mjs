@@ -10,6 +10,7 @@ import { registerSuite04 } from './suites/04-global-locks.mjs';
 import { registerSuite05 } from './suites/05-mining.mjs';
 import { registerSuite06 } from './suites/06-continuous.mjs';
 import { registerSuite07 } from './suites/07-uninstall.mjs';
+import { registerSuite08 } from './suites/08-chat-variants.mjs';
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
@@ -56,6 +57,7 @@ async function main() {
   registerSuite05(runner.suite, runner.test);
   registerSuite06(runner.suite, runner.test);
   registerSuite07(runner.suite, runner.test);
+  registerSuite08(runner.suite, runner.test);
 
   try {
     await server.start();

@@ -11,22 +11,24 @@ test/
 ├── README.md                    # Este guia e checklist de regressão
 ├── package.json                 # Dependências Node.js (mineflayer, prismarine-chat)
 ├── run-tests.ps1                # Entrypoint único (PowerShell)
-├── run-tests.mjs                # Orquestrador (setup -> Paper 26.3 -> bots -> 7 suítes -> cleanup)
+├── run-tests.mjs                # Orquestrador (setup -> Paper 26.3 -> bots -> 8 suítes -> cleanup)
 ├── lib/
-│   ├── config.mjs               # Portas, listas canônicas (30 objetivos, 18 advs, 13 minérios, 14 marcos)
+│   ├── config.mjs               # Portas, listas canônicas (31 objetivos, 18 advs, 13 minérios, 14 marcos)
 │   ├── setup.mjs                # Auto-provisionamento de Java 25+, Paper 26.3, ViaVersion, ViaBackwards e sync
 │   ├── rcon.mjs                 # Cliente RCON TCP puro
 │   ├── server.mjs               # Ciclo de vida do Paper 26.3 + captura de logs + arena de testes
 │   ├── bot.mjs                  # Wrapper Mineflayer + BotRecorder (chat, title, subtitle, sounds)
+│   ├── messages.mjs             # Catálogo localizado das mensagens do chat e helper chatRe(evento, jogador)
 │   └── runner.mjs               # Runner de testes com filtros, timings e exit code
 └── suites/
-    ├── 01-load.mjs              # Checagens estáticas + boot 26.3 + datapack enabled + 30 objetivos
+    ├── 01-load.mjs              # Checagens estáticas + boot 26.3 + datapack enabled + 31 objetivos
     ├── 02-first-join-reload.mjs # first_join, reconexão, isolamento @s/@a e tag init no reload/enable
     ├── 03-multiplayer.mjs       # "Menos você" vs "Menos <player>", sticky subtitle, playsound a 140+ blocos
     ├── 04-global-locks.mjs      # Travas $global nos 14 marcos únicos (1º jogador vs 2º jogador)
     ├── 05-mining.mjs            # 13 variantes de blocos, reset de score, Silk Touch, exceção obsidian e RNG
     ├── 06-continuous.mjs        # morte + sem_morrer, quebrou (item + Elytra), crafting (1º vs 33%), totem, passivos
-    └── 07-uninstall.mjs         # bebida:uninstall removendo objetivos, advancements e tags sem rastros
+    ├── 07-uninstall.mjs         # bebida:uninstall removendo objetivos, advancements e tags sem rastros
+    └── 08-chat-variants.mjs     # Sorteio das versões alternativas do chat (1 linha por disparo, todas as versões aparecem)
 ```
 
 ### Como funciona o provisionamento automático
@@ -89,13 +91,14 @@ Cada teste verifica automaticamente ausências de erros de datapack nos logs do 
 
 | Suíte | O que valida na prática |
 | :--- | :--- |
-| `01-load` | Valida `pack.mcmeta` (`[121, 0]` / `121`), entrypoint tags (`load`/`tick`), `.tick.mcfunction`, todos os 18 advancements, 9 predicados, `#bebida:passivos` (com `required: false`), todas as 28 funções `*_actions*.mcfunction` contra o Design System (sem sticky subtitle, ordem `"Menos você"`, sons 4 níveis, cores do `tellraw`, paridade `$global`, ordem do `crafting` e auto-revogação), paridade 1:1 `.load` <-> `advancements` <-> `uninstall`, zero erros no boot do Paper 26.3 e registro ao vivo dos 30 objetivos, 9 predicados e `#bebida:passivos`. |
-| `02-first-join-reload` | Valida disparo de `first_join` (`Dê um shot` + `wither.ambient` vol=1/pitch=1 + `titleTimes` 10/60/20 + tag `init`) na 1ª entrada sem duplicar, não-disparo ao reconectar, isolamento `@s`/`@a` no 2º jogador, `first_join` simultâneo de 2 jogadores no mesmo tick limpando sticky subtitle, e proteção de jogadores online (`tag @a[tag=!init] add init`) + preservação de scores existentes ao reabilitar, rodar `minecraft:reload` ou `bebida:.load`. |
-| `03-multiplayer` | Valida `"Menos você"` para `@s` vs `"Menos <player>"` para `@a` (`full_dima`), inversão de papéis (`BotBeta` como `@s` e `BotAlpha` como `@a`), reposicionamento real de coordenadas de som a 140+ blocos, isolamento estrito `@s` mesmo com os dois bots no mesmo bloco (`< 1` bloco), e matriz completa de prevenção de *sticky subtitle* (`"Para dar um shot"`, `"Para beber"` e `"Menos <player>"` -> subtítulo vazio). |
+| `01-load` | Valida `pack.mcmeta` (`[121, 0]` / `121`), entrypoint tags (`load`/`tick`), `.tick.mcfunction`, todos os 18 advancements, 9 predicados, `#bebida:passivos` (com `required: false`), todas as 28 funções `*_actions*.mcfunction` contra o Design System (sem sticky subtitle, ordem `"Menos você"`, sons 4 níveis, cores do `tellraw`, paridade `$global`, ordem do `crafting` e auto-revogação), paridade 1:1 `.load` <-> `advancements` <-> `uninstall`, zero erros no boot do Paper 26.3 e registro ao vivo dos 31 objetivos, 9 predicados e `#bebida:passivos`. |
+| `02-first-join-reload` | Valida disparo de `first_join` (`Dá um shot` + `wither.ambient` vol=1/pitch=1 + `titleTimes` 10/60/20 + tag `init`) na 1ª entrada sem duplicar, não-disparo ao reconectar, isolamento `@s`/`@a` no 2º jogador, `first_join` simultâneo de 2 jogadores no mesmo tick limpando sticky subtitle, e proteção de jogadores online (`tag @a[tag=!init] add init`) + preservação de scores existentes ao reabilitar, rodar `minecraft:reload` ou `bebida:.load`. |
+| `03-multiplayer` | Valida `"Menos você"` para `@s` vs `"Menos <player>"` para `@a` (`full_dima`), inversão de papéis (`BotBeta` como `@s` e `BotAlpha` como `@a`), reposicionamento real de coordenadas de som a 140+ blocos, isolamento estrito `@s` mesmo com os dois bots no mesmo bloco (`< 1` bloco), e matriz completa de prevenção de *sticky subtitle* (`"Pra dar um shot"`, `"Pra dar um gole"` e `"Menos <player>"` -> subtítulo vazio). |
 | `04-global-locks` | Valida os 14 marcos únicos e suas travas `$global`: rejeição de sets parciais/mistos (`full_dima`, `full_netherite`), não-disparo em teleporte na mesma dimensão (`nether`/`end`), morte ambiental/mob errado vs abate real de `warden`, `return` real por bola de fogo rebatida (rejeitando melee e flecha), bioma real via `/fillbiome` (`cogu`), abate real de `ender_dragon`, `elytra` -> `elytra_first`, isolamento entre travas e execução simultânea no mesmo tick (`trial`). |
 | `05-mining` | Valida mineração física real das 13 variantes de blocos e não-incremento em 6 blocos não-alvo (`stone`, `netherrack`, `copper_ore`, `lapis_ore`, `redstone_ore`, `diamond_block`), reset atômico simultâneo de múltiplas variantes + independência entre minérios, todos os edge cases de `silk_touch` (mão vazia, sem encantamento, Fortune, offhand, hotbar não-selecionado, diamond/netherite com Silk Touch), avaliação independente por jogador no mesmo tick e disparo RNG de todas as 13 variantes. |
 | `06-continuous` | Valida `morte` (isolamento entre jogadores, reset de `sem_morrer` próximo de 12000 ticks e morte simultânea `kill @a`), `sem_morrer` em 7 fases (contadores independentes por jogador, ciclos consecutivos, sem spam e disparo simultâneo), `quebrou` (borda de durabilidade `2 -> 1` sem disparo vs `1 -> 0` com picareta/pá, e Elytra em `12 -> 11` sem disparo vs `2 -> 1` disparando), `crafting` (1º jogador toma shot e nunca ambos os branches; 2º tem 33% de beber, não re-rola sem revogação e nunca toma shot), `totem` em offhand e mainhand sem disparar `morte` nem resetar `sem_morrer`, e `passivos` (ignorando morte ambiental e 20 zumbis, abatendo `pig`/`sheep`/`armadillo`, auto-revogando e disparando 5% RNG). |
-| `07-uninstall` | Executa `bebida:uninstall` e confirma remoção integral dos 30 objetivos, das tags `init` e dos 18 advancements preservando tags não relacionadas (`custom_admin_tag`), e valida reinstalação limpa (`datapack enable`) com todas as travas `$global` resetadas permitindo novo 1º jogador antes da limpeza final. |
+| `07-uninstall` | Executa `bebida:uninstall` e confirma remoção integral dos 31 objetivos, das tags `init` e dos 18 advancements preservando tags não relacionadas (`custom_admin_tag`), e valida reinstalação limpa (`datapack enable`) com todas as travas `$global` resetadas permitindo novo 1º jogador antes da limpeza final. |
+| `08-chat-variants` | Dispara 60 vezes cada evento com versões alternativas de chat (`$msg variacao`) e confirma exatamente 1 mensagem por disparo, todas idênticas a uma versão de `test/lib/messages.mjs`, com todas as versões sorteadas pelo menos uma vez e sem vazar o retorno do `random` no chat. |
 
 ---
 
@@ -132,7 +135,7 @@ Sempre que adicionar ou modificar qualquer mecânica no datapack, verifique os i
 
 ## 5. Catálogo de Edge Cases Críticos para Verificar
 
-1. **Sticky Subtitle no cliente Minecraft**: o cliente mantém o último subtítulo exibido se um novo `title` não enviar `subtitle {"text":""}` antes. Sempre testar um evento sem subtítulo logo após um evento com subtítulo (`"Menos você"`, `"Menos BotAlpha"` ou `"Para dar um shot"`).
+1. **Sticky Subtitle no cliente Minecraft**: o cliente mantém o último subtítulo exibido se um novo `title` não enviar `subtitle {"text":""}` antes. Sempre testar um evento sem subtítulo logo após um evento com subtítulo (`"Menos você"`, `"Menos BotAlpha"` ou `"Pra dar um shot"`).
 2. **Copy-paste errado de `$global`**: copiar `cogu_actions.mcfunction` e esquecer de trocar `scoreboard players set $global <obj> 0` faz o marco disparar infinitamente ou travar outro marco. Sempre validar o objetivo exato após o disparo.
 3. **Ordem de execução em `crafting.mcfunction`**: `execute if score $global crafting = $global crafting ...` deve rodar **antes** de `execute unless score $global crafting = $global crafting ...`; se inverter, o 1º jogador seta `$global crafting = 0` e dispara os dois eventos no mesmo tick.
 4. **Alcance do `playsound` em multiplayer**: `playsound ... player @a` sem `at @s` falha silenciosamente para jogadores além de ~16 blocos. Sempre testar com um jogador a 140+ blocos de distância.

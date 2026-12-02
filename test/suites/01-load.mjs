@@ -10,6 +10,7 @@ import {
   EXPECTED_ACTION_SPECS,
   MINING_ORBITS,
 } from '../lib/config.mjs';
+import { CHAT_VARIANTS } from '../lib/messages.mjs';
 
 function walkFiles(dir, extFilter) {
   const results = [];
@@ -228,15 +229,38 @@ export function registerSuite01(suite, test) {
             : `playsound minecraft:${spec.sound} player @s ~ ~ ~ 1 1`;
         assert.ok(lines.includes(expectedSoundCmd), `${spec.name}: expected sound command "${expectedSoundCmd}"`);
 
-        const tellrawLine = lines.find((l) => l.startsWith('tellraw @a '));
-        assert.ok(tellrawLine, `${spec.name}: missing tellraw @a`);
-        const chatArr = JSON.parse(tellrawLine.slice('tellraw @a '.length));
-        assert.ok(Array.isArray(chatArr) && chatArr.length >= 2, `${spec.name}: tellraw must be a non-empty JSON array`);
-        assert.deepEqual(chatArr[0], { text: '<DrinkingCraft> ', color: 'gold', bold: true }, `${spec.name}: tellraw prefix mismatch`);
-        for (let i = 1; i < chatArr.length; i++) {
-          assert.equal(chatArr[i].color, spec.chatColor, `${spec.name}: tellraw part[${i}] color mismatch`);
-          assert.equal(chatArr[i].bold, false, `${spec.name}: tellraw part[${i}] must have bold=false`);
+        // Chat: 1 tellraw, ou N versoes sorteadas via $msg variacao (ver test/lib/messages.mjs)
+        const variants = CHAT_VARIANTS[spec.name];
+        assert.ok(Array.isArray(variants) && variants.length >= 1, `${spec.name}: missing chat entry in test/lib/messages.mjs`);
+        const tellrawRe = /^(?:execute if score \$msg variacao matches (\d+) run )?tellraw @a (.+)$/;
+        const tellrawIdxs = lines.map((l, i) => (tellrawRe.test(l) ? i : -1)).filter((i) => i !== -1);
+        assert.equal(tellrawIdxs.length, variants.length, `${spec.name}: expected ${variants.length} tellraw @a line(s), got ${tellrawIdxs.length}`);
+        const tellrawMatches = tellrawIdxs.map((i) => lines[i].match(tellrawRe));
+        if (variants.length > 1) {
+          const rollCmd = `execute store result score $msg variacao run random value 1..${variants.length}`;
+          const rollIdx = lines.indexOf(rollCmd);
+          assert.ok(rollIdx !== -1 && rollIdx < tellrawIdxs[0], `${spec.name}: missing "${rollCmd}" before the chat lines`);
+          assert.deepEqual(
+            tellrawMatches.map((m) => Number(m[1])),
+            variants.map((_, i) => i + 1),
+            `${spec.name}: chat versions must be gated by "matches 1..${variants.length}" in order`,
+          );
+        } else {
+          assert.equal(tellrawMatches[0][1], undefined, `${spec.name}: single-version chat must be a plain tellraw @a`);
+          assert.equal(raw.includes('variacao'), false, `${spec.name}: single-version chat must not roll variacao`);
         }
+        tellrawMatches.forEach((m, v) => {
+          const chatArr = JSON.parse(m[2]);
+          assert.ok(Array.isArray(chatArr) && chatArr.length >= 2, `${spec.name}: tellraw must be a non-empty JSON array`);
+          assert.deepEqual(chatArr[0], { text: '<DrinkingCraft> ', color: 'gold', bold: true }, `${spec.name}: tellraw prefix mismatch`);
+          for (let i = 1; i < chatArr.length; i++) {
+            assert.equal(chatArr[i].color, spec.chatColor, `${spec.name}: tellraw part[${i}] color mismatch`);
+            assert.equal(chatArr[i].bold, false, `${spec.name}: tellraw part[${i}] must have bold=false`);
+            assert.ok(chatArr[i].selector === undefined || chatArr[i].selector === '@s', `${spec.name}: tellraw selector must be @s`);
+          }
+          const rendered = chatArr.slice(1).map((c) => (c.selector ? '{p}' : c.text)).join('');
+          assert.equal(rendered, variants[v], `${spec.name}: chat version ${v + 1} differs from test/lib/messages.mjs`);
+        });
 
         // Verify $global lock parity
         const globalSets = [...raw.matchAll(/^scoreboard players set \$global (\S+) 0\s*$/gm)].map((m) => m[1]);
@@ -370,9 +394,9 @@ export function registerSuite01(suite, test) {
       );
     });
 
-    test('All 30 expected scoreboard objectives are registered on server', async ({ server }) => {
+    test('All 31 expected scoreboard objectives are registered on server', async ({ server }) => {
       const listOut = await server.cmd('scoreboard objectives list');
-      assert.match(listOut, /There are 30 objective\(s\):/, `Expected 30 objectives, got: ${listOut}`);
+      assert.match(listOut, /There are 31 objective\(s\):/, `Expected 31 objectives, got: ${listOut}`);
       for (const obj of EXPECTED_OBJECTIVES) {
         const res = await server.cmd(`scoreboard players get __probe__ ${obj}`);
         assert.match(res, /none is set|has -?\d+/i, `Objective "${obj}" is not registered on server: ${res}`);

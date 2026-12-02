@@ -15,10 +15,11 @@ import {
   ensureBotsConnected,
   sleep,
 } from '../lib/bot.mjs';
+import { chatRe } from '../lib/messages.mjs';
 
 export function registerSuite07(suite, test) {
   suite('07 - bebida:uninstall Full Cleanup & Clean Reinstall', () => {
-    test('bebida:uninstall removes all 30 objectives, all 18 advancements, and init tags while preserving unrelated player tags', async (ctx) => {
+    test('bebida:uninstall removes all 31 objectives, all 18 advancements, and init tags while preserving unrelated player tags', async (ctx) => {
       const { server } = ctx;
       await ensureBotsConnected(ctx, {
         host: SERVER_HOST,
@@ -29,7 +30,7 @@ export function registerSuite07(suite, test) {
       });
       // Precondition: objectives and init tags exist; also seed an unrelated admin tag and advancements
       const beforeObjs = await server.cmd('scoreboard objectives list');
-      assert.match(beforeObjs, /There are 30 objective\(s\):/, `Precondition: expected 30 objectives before uninstall, got: ${beforeObjs}`);
+      assert.match(beforeObjs, /There are 31 objective\(s\):/, `Precondition: expected 31 objectives before uninstall, got: ${beforeObjs}`);
       assert.equal(await hasTag(server.rcon, BOT_ALPHA, 'init'), true, 'Precondition: BotAlpha has init tag');
       assert.equal(await hasTag(server.rcon, BOT_BETA, 'init'), true, 'Precondition: BotBeta has init tag');
 
@@ -91,12 +92,12 @@ export function registerSuite07(suite, test) {
       await sleep(600);
 
       const objs = await server.cmd('scoreboard objectives list');
-      assert.match(objs, /There are 30 objective\(s\):/, `Expected 30 objectives recreated after re-enable, got: ${objs}`);
+      assert.match(objs, /There are 31 objective\(s\):/, `Expected 31 objectives recreated after re-enable, got: ${objs}`);
       assert.equal(await hasTag(server.rcon, BOT_ALPHA, 'init'), true, `${BOT_ALPHA} must receive init tag silently on re-enable`);
       assert.equal(await hasTag(server.rcon, BOT_BETA, 'init'), true, `${BOT_BETA} must receive init tag silently on re-enable`);
 
-      await alpha.recorder.expectNone({ titleMatcher: /Dê um shot/, chatMatcher: /entrar pela primeira vez/ }, 250);
-      await beta.recorder.expectNone({ titleMatcher: /Dê um shot/, chatMatcher: /entrar pela primeira vez/ }, 250);
+      await alpha.recorder.expectNone({ titleMatcher: /Dá um shot/, chatMatcher: chatRe('first_join_actions') }, 250);
+      await beta.recorder.expectNone({ titleMatcher: /Dá um shot/, chatMatcher: chatRe('first_join_actions') }, 250);
 
       // Verify $global debris lock was wiped and BotBeta can now trigger it as the new 1st player
       assert.equal((await getScore(server.rcon, '$global', 'debris')).hasScore, false, '$global debris must be unset in clean session');
@@ -105,10 +106,10 @@ export function registerSuite07(suite, test) {
       beta.recorder.clear();
       await server.cmd(`give ${BOT_BETA} minecraft:ancient_debris`);
 
-      const betaTitle = await beta.recorder.waitForTitle('Escolha alguém');
-      assert.equal(betaTitle.subtitleAtTime, 'Para dar um shot');
+      const betaTitle = await beta.recorder.waitForTitle('Escolhe a vítima');
+      assert.equal(betaTitle.subtitleAtTime, 'Pra dar um shot');
       await beta.recorder.waitForSound('entity.wither.ambient');
-      await alpha.recorder.waitForChat(new RegExp(`${BOT_BETA} encontrou o primeiro Ancient Debris`));
+      await alpha.recorder.waitForChat(chatRe('debris_actions', BOT_BETA));
       assert.equal((await getScore(server.rcon, '$global', 'debris')).value, 0, '$global debris must lock to 0 in fresh session');
 
       // Final clean uninstall + disable

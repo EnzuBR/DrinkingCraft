@@ -56,5 +56,8 @@ scoreboard objectives remove esmeralda_deep
 scoreboard objectives remove mortes
 scoreboard objectives remove sem_morrer
 
+# Remove o objetivo do sorteio das mensagens
+scoreboard objectives remove variacao
+
 # Remove a tag init dos jogadores
 tag @a remove init
