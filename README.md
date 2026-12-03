@@ -4,7 +4,7 @@ Un mod y datapack que convierte Minecraft en un juego de bebida. Cada mineral qu
 
 ![Ejemplo de cómo aparece el mensaje en pantalla](https://cdn.modrinth.com/data/cached_images/7684b7006b816873d0f73e328ab49da0b437e8f9_0.webp)
 
-![Montaje mostrando eventos de DrinkingCraft](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ES/media/demo.gif?v=4.1c)
+![Montaje mostrando eventos de DrinkingCraft](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/ES/media/demo.gif?v=4.1d)
 
 ## Cómo funciona
 
