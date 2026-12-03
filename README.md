@@ -4,7 +4,7 @@ A mod and datapack that turns Minecraft into a drinking game. Every ore you mine
 
 ![Example of how the message appears on screen](https://cdn.modrinth.com/data/cached_images/b196f8e4fc15134906590f1bddff9f377c42d804_0.webp)
 
-![Gameplay montage showing DrinkingCraft events](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/demo.gif?v=4.1c)
+![Gameplay montage showing DrinkingCraft events](https://raw.githubusercontent.com/EnzuBR/DrinkingCraft/main/media/demo.gif?v=4.1d)
 
 ## How it works
 
